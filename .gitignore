@@ -1,0 +1,6 @@
+bin/
+obj/
+*.bc
+*.d
+src/gfx/*.c
+src/gfx/*.h

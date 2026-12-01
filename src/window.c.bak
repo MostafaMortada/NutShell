@@ -1,0 +1,249 @@
+/* window.c */
+
+#include "window.h"
+#include "defines.h"
+#include <graphx.h>
+#include <keypadc.h>
+#include <fileioc.h>
+#include "ui.h"
+
+struct window_t *create_window_struct(char *title, int width, int height) {
+	struct window_t *window = malloc(sizeof(struct window_t));
+	window->title = title;
+	window->x = (GFX_LCD_WIDTH - width) / 2;
+	window->y = (GFX_LCD_HEIGHT - 28 - WINTITLE_HEIGHT - height) / 2;
+	window->width = width;
+	window->height = height;
+	window->data = "Blank window";
+	window->dataoffset = 0;
+	window->bordered = true;
+	window->fullscreen = false;
+	return window;
+}
+
+int new_window(struct window_t **windows, char *title, int width, int height) {
+	if (windows[MAX_WINDOW_NUM - 1] == NULL) {
+		windows[MAX_WINDOW_NUM - 1] = create_window_struct(title, width, height);
+		bring_to_front(windows, MAX_WINDOW_NUM - 1);
+	}
+	return 0;
+}
+
+void bring_to_front(struct window_t **windows, int index) {
+	if (windows[index] != NULL) {
+		for (int o = index; o > 0; o--) {
+			struct window_t *temp = windows[o];
+			windows[o] = windows[o-1];
+			windows[o-1] = temp;
+		}
+	}
+	return;
+}
+
+bool draw_window(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents) {
+	bool full_redraw = false;
+	if (window == NULL) return false;
+	int yoff = window->bordered ? WINTITLE_HEIGHT : 0;
+	if (draw_contents) {
+	gfx_SetTextFGColor(COL_WHITE);
+	gfx_SetTextBGColor(255);
+	gfx_SetTextTransparentColor(255);
+	if (window->bordered) {
+		//ui_box(5 - (selected ? 1 : 0), window->x, window->y, window->width, WINTITLE_HEIGHT, false);
+
+		/*gfx_ScaledTransparentSprite_NoClip(spr_titlebar_middle,
+			window->x + spr_titlebar_left_width,
+			window->y,
+			window->width - spr_titlebar_left_width - spr_titlebar_right_width + 1, 1
+		);*/
+
+		/*if (window->width - spr_titlebar_left_width - spr_titlebar_right_width + 1 > 255)
+		gfx_ScaledTransparentSprite_NoClip(spr_titlebar_middle,
+			1+window->x + spr_titlebar_left_width + (window->width - spr_titlebar_left_width - spr_titlebar_right_width)%256,
+			window->y, 255, 1
+		);*/
+		//ui_box(spr_titlebar_middle->data[2], window->x, window->y, window->width + 12, window->height + 6 + yoff, false);
+		ui_box(spr_titlebar_middle->data[2], window->x, window->y, 6, window->height + 6 + yoff, false);
+		ui_box(spr_titlebar_middle->data[2], window->x, window->y + window->height + yoff, window->width + 12, 6, false);
+		ui_box(spr_titlebar_middle->data[2], window->x + window->width + 6, window->y, 6, window->height + 6 + yoff, false);
+		ui_box(spr_titlebar_middle->data[2], window->x, window->y, window->width + 12, WINTITLE_HEIGHT, false);
+
+		/*{
+			int x = window->x + spr_titlebar_left_width;
+			int wid = window->width - spr_titlebar_left_width - spr_titlebar_right_width + 7;
+			for (int o = 0; o < spr_titlebar_middle_height; o++) {
+				gfx_SetColor(spr_titlebar_middle->data[o]);
+				gfx_HorizLine(x, window->y + o, wid);
+			}
+		}*/
+
+		gfx_TransparentSprite(spr_titlebar_left, window->x, window->y);
+		gfx_TransparentSprite(spr_titlebar_right, window->x + window->width - spr_titlebar_right_width + 12, window->y);
+		gfx_TransparentSprite(spr_titlebar_leftcorbot, window->x, window->y + window->height + yoff);
+		gfx_TransparentSprite(spr_titlebar_rightcorbot, window->x + window->width + 6, window->y + window->height + yoff);
+
+
+		gfx_SetTextFGColor(selected ? COL_WHITE : COL_GRAY);
+		gfx_PrintStringXY(window->title, window->x + 4, window->y + 4);
+		gfx_SetTextFGColor(COL_WHITE);
+	}
+	//ui_box(COL_GRAY, window->x + 6, window->y + yoff, window->width, window->height, false);
+	gfx_SetColor(COL_GRAY);
+	gfx_FillRectangle(window->x + 6, window->y + yoff, window->width, window->height);
+	//gfx_SetColor(spr_titlebar_middle->data[5]);
+	//gfx_FillRectangle(window->x, window->y + yoff, window->width, window->height);
+	//gfx_SetColor(COL_GRAY);
+	//gfx_FillRectangle(window->x + 2, window->y + yoff, window->width - 4, window->height - 2);
+	}
+	if (!draw_contents && !selected) return false;
+	if (window->data != NULL) {
+		int linestart = window->x + 10;
+		int top = window->y + 4 + yoff;
+		int cx = linestart;
+		int cy = top;
+		int i = window->dataoffset;
+		bool text_bold = false;
+		bool text_italics = false;
+		bool text_underline = false;
+		bool inbut = false;
+		int xbut, ybut, offbut, offatbst, offtobt;
+		int newlinesize = 10;
+		for(;;) {
+			if (window->data[i] == 0) {
+				break;
+			} else {
+				switch (window->data[i]) {
+					case 1: {
+						i++;
+						gfx_sprite_t *icon = (gfx_sprite_t*)NtShIcon_appvar[window->data[i]];
+						if (draw_contents) gfx_TransparentSprite(icon, cx, cy);
+						cx += icon->width;
+						linestart += icon->width;
+						break;
+					}
+					case 2:
+						text_bold = false;
+						text_italics = false;
+						text_underline = false;
+						break;
+					case 3:
+						text_bold = !text_bold;
+						break;
+					case 4:
+						text_italics = !text_italics;
+						break;
+					case 5:
+						text_underline = !text_underline;
+						break;
+					case 6:
+						inbut = true;
+						cy += 4;
+						cx += 8;
+						xbut = cx;
+						ybut = cy;
+						offatbst = i;
+						offbut = 0;
+						i++;
+						offtobt = window->data[i];
+						newlinesize = 20;
+						break;
+					case 7:
+						if (inbut) {
+							bool mousehover = false;
+							if (selected) mousehover =
+								shellcontext->cursorx > xbut-4 &&
+								shellcontext->cursory > ybut-4 &&
+								shellcontext->cursorx < xbut-4 + GLYPH_WIDTH * (offbut-1) + 8 &&
+								shellcontext->cursory < ybut-4 + 16;
+							if (draw_contents) ui_box(COL_GRAY, xbut-4, ybut-4, cx - xbut + 8, cy - ybut + 16, false);
+							cx = xbut;
+							cy = ybut;
+							i = offatbst + 1;
+							inbut = false;
+							if (selected && mousehover) {
+								shellcontext->cursoricon = 1;
+							}
+							if (selected && mousehover && shellcontext->mousedown && !shellcontext->prev_mousedown) {
+								int p = 0;
+								int zerocount = 0;
+								for (;;) {
+									if (window->data[p] == 0) zerocount++;
+									if (zerocount == offtobt - 1) {break;}
+									p++;
+								}
+								if (p != 0) p++;
+								window->dataoffset = p;
+								full_redraw = true;
+							}
+						} else {
+							cy -= 4;
+						}
+						break;
+					case '\n':
+						cx = linestart;
+						cy += newlinesize;
+						newlinesize = 10;
+						break;
+					/*case ' ': {
+						int l = 1;
+						while (window->data[i+l] != 0 && window->data[i+l] != ' ') {
+							l++;
+						}
+						if (cx + l * GLYPH_WIDTH - 8 > window->x + window->width - 8) {
+							cx = linestart;
+							cy += 10;
+						} else if (cx != linestart) {
+							gfx_SetTextXY(cx, cy);
+							gfx_PrintChar(' ');
+							cx += GLYPH_WIDTH;
+						}
+						break;
+					}*/
+					case '\t':
+						cx += 48;
+						break;
+					default:
+						if (draw_contents) {
+							if (text_italics) {
+								gfx_SetTextConfig(gfx_text_clip);
+								for (int o = 0; o < 8; o+=2) {
+									gfx_SetClipRegion(0, cy+o, 320, cy+o+2);
+									if (text_bold) {
+										gfx_SetTextXY(cx+2-(o>>1), cy);
+										gfx_PrintChar(window->data[i]);
+									}
+									gfx_SetTextXY(cx+1-(o>>1), cy);
+									gfx_PrintChar(window->data[i]);
+								}
+								gfx_SetTextConfig(gfx_text_noclip);
+								gfx_SetClipRegion(0, 0, 320, 240);
+							} else {
+								if (text_bold) {
+									gfx_SetTextXY(cx+1, cy);
+									gfx_PrintChar(window->data[i]);
+								}
+								gfx_SetTextXY(cx, cy);
+								gfx_PrintChar(window->data[i]);
+							}
+							if (text_underline) {
+								gfx_SetColor(COL_WHITE);
+								gfx_HorizLine(cx, cy + 8, GLYPH_WIDTH);
+							}
+						}
+						cx += GLYPH_WIDTH;
+						break;
+				}
+				if (cx > window->x + window->width - 8) {
+					cx = linestart;
+					cy += newlinesize;
+				}
+				if (cy > top + window->height - 10) {
+					break;
+				}
+				i++;
+				if (inbut) offbut++;
+			}
+		}
+	}
+	return full_redraw;
+}

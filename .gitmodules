@@ -1,0 +1,3 @@
+[submodule "NutShell-Installer"]
+	path = NutShell-Installer
+	url = git@github.com:MostafaMortada/NutShell-Installer.git

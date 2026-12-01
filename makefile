@@ -1,0 +1,21 @@
+NAME = NutShell
+ICON = icon.png
+APPVAR_PREFIX = NutShel
+APPLICATION = YES
+APPLICATION_DESCRIPTION = "(C)  2026  StephenM"
+COMPRESSED = NO
+ARCHIVED = YES
+CFLAGS = -Wall -Wextra -Oz
+CXXFLAGS = -Wall -Wextra -Oz
+LTO = YES
+PREFER_OS_LIBC = YES
+MAKE_GFX = cd $(GFXDIR) && $(CONVIMG)
+
+include $(shell cedev-config --makefile)
+
+
+# stole this from ceashell makefile lmao
+installer:
+	@make
+	@make -C NutShell-Installer
+	@convbin --iformat 8ek --input bin/$(NAME).8ek --oformat 8xv-split --maxvarsize 65200 --output bin/$(APPVAR_PREFIX).8xv --name $(APPVAR_PREFIX)
