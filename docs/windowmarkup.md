@@ -13,7 +13,8 @@
 | 0x08 | -
 | 0x09 | \t
 | 0x0A | \n
-| 0x0B | Set Cursor location. Next 6 bytes for cursor X and Y relative to top-left corner
+| 0x0B | Button start, next byte is command
+| 0x0C | Set Cursor location. Next 6 bytes for cursor X and Y relative to top-left corner
 | 20-7F | Print character
 | 0x80 | Call shell function. Uses next byte.
 | 0x81 | Draw file explorer. 

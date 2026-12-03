@@ -27,8 +27,6 @@ int main(void) {
 
 	{
 		for (int i = 0; i < 256; i++) {
-			//strcpy(namelist_prgm[i], "\0\0\0\0\0\0\0\0\0\0");
-			//namelist_prgm[i] = struct filename_t { name = "\0\0\0\0\0\0\0\0\0", type = 0};
 			strcpy(namelist_prgm[i].name, "\0\0\0\0\0\0\0\0\0");
 			namelist_prgm[i].type = 0;
 		}
@@ -62,8 +60,11 @@ int main(void) {
 	gfx_Begin();
 	gfx_SetPalette(mainpal, sizeof_mainpal, 0);
 
-	gfx_SetFontData(font_mstmono);
-	gfx_SetMonospaceFont(GLYPH_WIDTH);
+	//gfx_SetFontData(font_mstmono);
+	//gfx_SetMonospaceFont(GLYPH_WIDTH);
+
+	gfx_SetFontData(font_MstSans_data);
+	gfx_SetFontSpacing(font_MstSans_spacing);
 
 	gfx_SetTransparentColor(COL_TRANS);
 
@@ -115,6 +116,7 @@ Images:\n\
 	bool full_redraw = true;
 	int frame = 0;
 
+	// high(er) precision cursor position for proper velocity calculations
 	float cxp = shellcontext.cursorx;
 	float cyp = shellcontext.cursory;
 
@@ -131,11 +133,11 @@ Images:\n\
 			}
 		}
 
-		int prevcuricon = shellcontext.cursoricon;
+		enum cursor_icon_t prevcuricon = shellcontext.cursoricon;
 
 		int prevcx = shellcontext.cursorx;
 		int prevcy = shellcontext.cursory;
-		{
+		{ // Move cursor
 			if (!(kb_IsDown(kb_KeyLeft) || kb_IsDown(kb_KeyRight) || kb_IsDown(kb_KeyUp) || kb_IsDown(kb_KeyDown))) {
 				shellcontext.cursorvx = 0;
 				shellcontext.cursorvy = 0;
@@ -277,18 +279,16 @@ Images:\n\
 		}
 
 		if (boundbox_start || (selwindow.bordered && (boundbox_titlebar_min || boundbox_titlebar_max || boundbox_titlebar_close)) || (selwindow.resizable && boundbox_resizecorner && !selwindow.fullscreen)) {
-			shellcontext.cursoricon = shellcontext.mousedown ? shellcontext.cursoricon : 1;
+			shellcontext.cursoricon = shellcontext.mousedown ? shellcontext.cursoricon : CURSOR_ICON_FINGER;
 		}
 
 		if (dragging_window || resizing_window) {
-			shellcontext.cursoricon = 3;
+			shellcontext.cursoricon = CURSOR_ICON_ALLDIR;
 		}
 
-
 		if (frame % 32 == 0 && selwindow.active) {
-			shellcontext.cursoricon = 0;
-			bool temp = draw_window(&selwindow, &shellcontext, true, false, namelist_prgm, namelistsize_prgm);
-			if (temp) full_redraw = true;
+			shellcontext.cursoricon = CURSOR_ICON_ARROW;
+			if (draw_window(&selwindow, &shellcontext, true, false, namelist_prgm, namelistsize_prgm)) full_redraw = true;
 		}
 
 		if (full_redraw) {
@@ -305,106 +305,55 @@ Images:\n\
 			gfx_SetDrawBuffer();
 
 			gfx_FillScreen(COL_WALL);
-			//gfx_ScaledSprite_NoClip(bg_nut, 0, 0, 2, 1);
+			gfx_ScaledSprite_NoClip(bg_nut, 0, 0, 2, 1);
 
 			gfx_SetDrawBuffer();
-
-/*			ui_box(COL_GRAY, 0, 214, 320, 26);
-			ui_box(COL_GRAY, 3, 217, 20, 20);
-			gfx_TransparentSprite(spr_hazelnut2, 5, 219);*/
 
 			ui_box(COL_GRAY, 0, 240-28, 28, 28, false);
 			ui_box(COL_GRAY, 28, 240-28, 320-28, 28, false);
 			gfx_TransparentSprite(spr_hazelnut1, 2, 240-26);
 
-			int redr = -1;
+			int redr = -1; // i forgot why i made this variable
 			for (int i = MAX_WINDOW_NUM - 1; i >= 0; i--) {
 				if (windows[i].active) redr = draw_window(&windows[i], &shellcontext, i == shellcontext.idwindow_selected, true, namelist_prgm, namelistsize_prgm) ? i : redr;
 			}
+			/*
 			if (redr != -1) {
 				for (int i = redr; i >= 0; i--) {
 				}
 			}
+			*/
 
 			gfx_BlitBuffer();
 		}
-		/*if (frame % 32 == 0 && selwindow != NULL) {
-			gfx_SetDrawBuffer();
-			int minx = selwindow.x;
-			minx = minx < 0 ? 0 : minx > 320 ? 320 : minx;
-			int miny = selwindow.y;
-			miny = miny < 0 ? 0 : miny > 240 ? 240 : miny;
-			int maxx = selwindow.x + selwindow.width;
-			maxx = maxx < 0 ? 0 : maxx > 320 ? 320 : maxx;
-			int maxy = selwindow.y + selwindow.height + (selwindow.bordered ? WINTITLE_HEIGHT : 0);
-			maxy = maxy < 0 ? 0 : maxy > 240 ? 240 : maxy;
-			draw_window(selwindow, &shellcontext, true, true);
-			gfx_BlitRectangle(gfx_buffer, minx, miny, maxx - minx, maxy - miny);
-		}*/
 
 		gfx_SetDrawScreen();
 
-
-		//if (frame & 8 && selwindow != NULL) draw_window(selwindow, &shellcontext, true);
-
-/*			if (frame % 32 == 0 && selwindow != NULL) {
-
-				gfx_SetDrawBuffer();
-				int minx = selwindow.x;
-				minx = minx < 0 ? 0 : minx > 320 ? 320 : minx;
-				int miny = selwindow.y;
-				miny = miny < 0 ? 0 : miny > 240 ? 240 : miny;
-				int maxx = selwindow.x + selwindow.width;
-				maxx = maxx < 0 ? 0 : maxx > 320 ? 320 : maxx;
-				int maxy = selwindow.y + selwindow.height + (selwindow.bordered ? WINTITLE_HEIGHT : 0);
-				maxy = maxy < 0 ? 0 : maxy > 240 ? 240 : maxy;
-
-				gfx_SetClipRegion(minx, miny, maxx, maxy);
-				for (int i = MAX_WINDOW_NUM - 1; i >= 0; i--) {
-					if (windows[i] != NULL) draw_window(windows[i], &shellcontext, i == shellcontext.idwindow_selected, i == shellcontext.idwindow_selected);
-				}
-				gfx_SetClipRegion(0, 0, 320, 240);
-				gfx_SetDrawScreen();
-
-//				gfx_BlitRectangle(gfx_buffer, minx, miny, maxx - minx, maxy - miny);
-
-			}*/
-
 		if (dragging_window) {
-		//	gfx_BlitBuffer();
-
 			if (shellcontext.cursorx != prevcx || shellcontext.cursory != prevcy) {
-				int minx = selwindow.x + shellcontext.cursorx - cx_at_drago - 1;
-				minx = minx < 0 ? 0 : minx > 320 ? 320 : minx;
-				int miny = selwindow.y + shellcontext.cursory - cy_at_drago - 1;
-				miny = miny < 0 ? 0 : miny > 240 ? 240 : miny;
-				int maxx = selwindow.x + shellcontext.cursorx - cx_at_drago + selwindow.width + 2;
-				maxx = maxx < 0 ? 0 : maxx > 320 ? 320 : maxx;
-				int maxy = selwindow.y + shellcontext.cursory - cy_at_drago + selwindow.height + 2 + WINTITLE_HEIGHT;
-				maxy = maxy < 0 ? 0 : maxy > 240 ? 240 : maxy;
-				gfx_BlitRectangle(gfx_buffer, minx, miny, maxx - minx, maxy - miny);
+				struct bounds_t b = limit_box(
+					selwindow.x + shellcontext.cursorx - cx_at_drago - 1,
+					selwindow.y + shellcontext.cursory - cy_at_drago - 1,
+					selwindow.width + 2,
+					selwindow.height + 2 + WINTITLE_HEIGHT);
+				gfx_BlitRectangle(gfx_buffer, b.x, b.y, b.width, b.height);
 			}
 			gfx_SetColor(COL_WHITE);
 			gfx_Rectangle(
 				selwindow.x + shellcontext.cursorx - cx_at_drago,
 				selwindow.y + shellcontext.cursory - cy_at_drago,
 				selwindow.width,
-				selwindow.height + WINTITLE_HEIGHT
+				selwindow.height + WINTITLE_HEIGHT // No titlebar check because if you're dragging a window, there's definitely a titlebar
 			);
 		}
 		if (resizing_window) {
-		//	gfx_BlitBuffer();
-
 			if (shellcontext.cursorx != prevcx || shellcontext.cursory != prevcy) {
-				int minx = selwindow.x - 1;
-				minx = minx < 0 ? 0 : minx > 320 ? 320 : minx;
-				int miny = selwindow.y - 1;
-				miny = miny < 0 ? 0 : miny > 240 ? 240 : miny;
-				int maxx = selwindow.x + shellcontext.cursorx - cx_at_drago + selwindow.width + 2;
-				maxx = maxx < 0 ? 0 : maxx > 320 ? 320 : maxx;
-				int maxy = selwindow.y + shellcontext.cursory - cy_at_drago + selwindow.height + 2 + WINTITLE_HEIGHT;
-				maxy = maxy < 0 ? 0 : maxy > 240 ? 240 : maxy;
-				gfx_BlitRectangle(gfx_buffer, minx, miny, maxx - minx, maxy - miny);
+				struct bounds_t b = limit_box(
+					selwindow.x - 1,
+					selwindow.y - 1,
+					shellcontext.cursorx - cx_at_drago + selwindow.width + 2,
+					shellcontext.cursory - cy_at_drago + selwindow.height + 2 + (selwindow.bordered ? WINTITLE_HEIGHT : 0));
+				gfx_BlitRectangle(gfx_buffer, b.x, b.y, b.width, b.height);
 			}
 			gfx_SetColor(COL_WHITE);
 			gfx_Rectangle(
@@ -423,12 +372,13 @@ Images:\n\
 		}
 
 		switch (shellcontext.cursoricon) {
-			case 1:
+			case CURSOR_ICON_FINGER:
 				gfx_TransparentSprite(cur_finger, shellcontext.cursorx - 5, shellcontext.cursory - 1);
 				break;
-			case 3:
+			case CURSOR_ICON_ALLDIR:
 				gfx_TransparentSprite(cur_alldir, shellcontext.cursorx - 9, shellcontext.cursory - 9);
 				break;
+			case CURSOR_ICON_ARROW:
 			default:
 				gfx_TransparentSprite(cur_arrow, shellcontext.cursorx, shellcontext.cursory);
 				break;

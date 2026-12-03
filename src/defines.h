@@ -22,16 +22,23 @@
 #define COL_GRAY 3
 #define COL_WALL 10
 
+enum cursor_icon_t {
+	CURSOR_ICON_ARROW = 0,
+	CURSOR_ICON_FINGER,
+	CURSOR_ICON_BUSYARROW,
+	CURSOR_ICON_ALLDIR
+};
+
 struct context_t {
 	int cursorx;
 	int cursory;
 	bool mousedown;
 	bool prev_mousedown;
-	bool prev_mousedown_slowtimer;
-	float cursorvx;
-	float cursorvy;
-	int idwindow_selected;
-	int cursoricon;
+	bool prev_mousedown_slowtimer; // This exists because the selected window is only processed every set number of frames rather than every frame
+	float cursorvx; // Velocity
+	float cursorvy; // "
+	int idwindow_selected; // index into window array (-1 if the desktop is selected)
+	enum cursor_icon_t cursoricon;
 };
 
 struct filename_t {

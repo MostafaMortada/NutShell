@@ -24,11 +24,11 @@ converts:
       - 'spr_*.png'
       - 'cur_*.png'
     transparent-index: 0
-#  - name: bg
-#    palette: mainpal
-#    images:
-#      - 'bg_*.png'
-#    transparent-index: 0
+  - name: bg
+    palette: mainpal
+    images:
+      - 'bg_*.png'
+    transparent-index: 0
   - name: ico
     palette: mainpal
     images:
@@ -44,4 +44,4 @@ outputs:
     converts:
       - spr
       - ico
-#      - bg
+      - bg

@@ -125,8 +125,16 @@ bool draw_window(struct window_t *window, struct context_t *shellcontext, bool s
 		gfx_SetTextFGColor(COL_WHITE);
 		gfx_SetTextBGColor(255);
 		gfx_SetTextTransparentColor(255);
+
+		gfx_SetColor(COL_WHITE);
+		gfx_FillRectangle(wx, wy + yoff, ww, wh);
+
 		if (window->bordered) {
-			ui_box(5 - (selected ? 1 : 0), wx, wy, ww, WINTITLE_HEIGHT, false);
+			gfx_SetColor(spr_titlebar_middle->data[0]);
+			gfx_Rectangle(wx, wy + yoff - 1, ww, wh + 1);
+			gfx_Rectangle(wx+1, wy + yoff - 1, ww - 2, wh);
+
+//			ui_box(5 - (selected ? 1 : 0), wx, wy, ww, WINTITLE_HEIGHT, false);
 
 			{
 				int x = wx + spr_titlebar_left_width;
@@ -143,17 +151,19 @@ bool draw_window(struct window_t *window, struct context_t *shellcontext, bool s
 			gfx_SetTextFGColor(selected ? COL_WHITE : COL_GRAY);
 			gfx_PrintStringXY(window->title, wx + 4, wy + 4);
 			gfx_SetTextFGColor(COL_WHITE);
+
 		}
-		ui_box(COL_GRAY, wx, wy + yoff, ww, wh, false);
+		//ui_box(COL_GRAY, wx, wy + yoff, ww, wh, false);
 
 		if (window->resizable && !window->fullscreen) {
-			gfx_Sprite(spr_resizewindow, wx + ww - spr_resizewindow_width, wy + wh + yoff - spr_resizewindow_height);
+			gfx_TransparentSprite(spr_resizewindow, wx + ww - spr_resizewindow_width, wy + wh + yoff - spr_resizewindow_height);
 		}
 		//gfx_SetColor(spr_titlebar_middle->data[5]);
 		//gfx_FillRectangle(wx, wy + yoff, ww, wh);
 		//gfx_SetColor(COL_GRAY);
 		//gfx_FillRectangle(wx + 2, wy + yoff, ww - 4, wh - 2);
 	}
+	gfx_SetTextFGColor(COL_BLACK);
 	if (!draw_contents && !selected) return false;
 	if (window->data != NULL) {
 		int linestart = wx + 4;
@@ -179,7 +189,7 @@ bool draw_window(struct window_t *window, struct context_t *shellcontext, bool s
 						const gfx_sprite_t *icon = icons[(int)(window->data[i])]; //(gfx_sprite_t*)NtShIcon_appvar[window->data[i]];
 						if (draw_contents) gfx_TransparentSprite(icon, cx, cy);
 						cx += icon->width;
-						//linestart += icon->width;
+						linestart += icon->width;
 						break;
 					}
 					case 2:
@@ -221,7 +231,8 @@ bool draw_window(struct window_t *window, struct context_t *shellcontext, bool s
 								shellcontext->cursory > ybut-4 &&
 								shellcontext->cursorx < xbut-4 + GLYPH_WIDTH * (offbut-1) + 8 &&
 								shellcontext->cursory < ybut-4 + 16;
-							if (draw_contents) ui_box(COL_GRAY, xbut-4, ybut-4, cx - xbut + 8, cy - ybut + 16, false);
+							//if (draw_contents) ui_box(COL_GRAY, xbut-4, ybut-4, cx - xbut + 8, cy - ybut + 16, false);
+							if (draw_contents) { gfx_SetColor(COL_GRAY); gfx_Rectangle(xbut-4, ybut-4, cx - xbut + 8, cy - ybut + 16); }
 							cx = xbut;
 							cy = ybut;
 							i = offatbst + 1;
@@ -335,7 +346,8 @@ bool draw_window(struct window_t *window, struct context_t *shellcontext, bool s
 								gfx_HorizLine(cx, cy + 8, GLYPH_WIDTH);
 							}
 						}
-						cx += GLYPH_WIDTH;
+						//cx += GLYPH_WIDTH;
+						cx += gfx_GetCharWidth(window->data[i]);
 						break;
 				}
 				if (cx > wx + ww - 8 && !inbut) {
