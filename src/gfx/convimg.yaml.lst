@@ -64,6 +64,8 @@ ico_8.h
 ico_8.c
 ico_9.h
 ico_9.c
-bg_nut.h
-bg_nut.c
+bg_nut_l.h
+bg_nut_l.c
+bg_nut_r.h
+bg_nut_r.c
 gfx.h

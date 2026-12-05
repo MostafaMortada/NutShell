@@ -114,13 +114,7 @@ bool draw_window(struct window_t *window, struct context_t *shellcontext, bool s
 	int wx = window->x;
 	int wy = window->y;
 	int ww = window->width;
-	int wh = window->height;/*
-	if (window->fullscreen) {
-		wx = 0;
-		wy = 0;
-		ww = 320;
-		wh = 240 - 28 - yoff;
-	}*/
+	int wh = window->height;
 	if (draw_contents) {
 		gfx_SetTextFGColor(COL_WHITE);
 		gfx_SetTextBGColor(255);
@@ -158,13 +152,17 @@ bool draw_window(struct window_t *window, struct context_t *shellcontext, bool s
 		if (window->resizable && !window->fullscreen) {
 			gfx_TransparentSprite(spr_resizewindow, wx + ww - spr_resizewindow_width, wy + wh + yoff - spr_resizewindow_height);
 		}
-		//gfx_SetColor(spr_titlebar_middle->data[5]);
-		//gfx_FillRectangle(wx, wy + yoff, ww, wh);
-		//gfx_SetColor(COL_GRAY);
-		//gfx_FillRectangle(wx + 2, wy + yoff, ww - 4, wh - 2);
 	}
 	gfx_SetTextFGColor(COL_BLACK);
 	if (!draw_contents && !selected) return false;
+
+	int outflag = exec_pistascript(window, shellcontext, selected, draw_contents);
+	if (outflag & 1<<0) {
+		return true;
+	}
+
+	return false;
+
 	if (window->data != NULL) {
 		int linestart = wx + 4;
 		int top = wy + 4 + yoff;
@@ -177,7 +175,7 @@ bool draw_window(struct window_t *window, struct context_t *shellcontext, bool s
 		bool inbut = false;
 		int xbut, ybut, offbut, offatbst, offtobt, buttontype;
 		int newlinesize = 10;
-		char wd[256] = "/"; // working directory
+		//char wd[256] = "/"; // working directory
 		gfx_SetClipRegion(wx + 2, wy, wx + ww - 2, wy + wh + yoff);
 		for(;;) {
 			if (window->data[i] == 0) {
@@ -365,4 +363,102 @@ bool draw_window(struct window_t *window, struct context_t *shellcontext, bool s
 		gfx_SetTextConfig(gfx_text_noclip);
 	}
 	return full_redraw;
+}
+
+int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents) {
+	int outflag = 0;
+
+	int yoff = window->bordered ? WINTITLE_HEIGHT : 0;
+	int wx = window->x;
+	int wy = window->y + yoff;
+	int ww = window->width;
+	int wh = window->height;
+
+	// Bounding box
+	int bbx = 4;
+	int bby = 2;
+	int bbw = ww - 8;
+	int bbh = wh - 2;
+
+	int cx = 0;
+	int cy = 0;
+
+	if (!window->data) return 1;
+
+	bool text_bold = false;
+	bool text_ital = false;
+	bool text_uline = false;
+
+	int mainsection = 0;
+
+	int i = window->dataoffset;
+	for (;;) {
+		if (window->data[i] == PS_END) {
+			break;
+		} else {
+			gfx_SetTextXY(wx + bbx + cx, wy + bby + cy);
+			switch (window->data[i]) {
+				case PS_SECTION:
+					window->dataoffset = i;
+					i++;
+					break;
+				case PS_SETWINDOWDIM:
+					window->width = window->data[i + 1] + window->data[i + 2] * 256;
+					window->height = window->data[i + 3];
+					i += 3;
+					break;
+				case PS_SETWINDOWTITLE:
+					window->title = (char*)(window->data + i + 1);
+					break;
+				case PS_CENTERWINDOW:
+					window->x = (GFX_LCD_WIDTH - window->width) / 2;
+					window->y = (GFX_LCD_HEIGHT - 28 - WINTITLE_HEIGHT - window->height) / 2;
+					break;
+				case PS_ICON:
+					i++;
+					const gfx_sprite_t *icon = icons[(int)(window->data[i])];
+					if (draw_contents) gfx_TransparentSprite(icon, gfx_GetTextX(), gfx_GetTextY());
+					cx += icon->width;
+					break;
+				case PS_TEXT:
+					i++;
+					do {
+						if (cx + gfx_GetCharWidth(window->data[i]) > bbx + bbw) {
+							cx = 0;
+							cy += 10;
+							gfx_SetTextXY(wx + bbx + cx, wy + bby + cy);
+						}
+						if (cy + 10 > bby + bbh) {
+							break;
+						}
+						gfx_PrintChar(window->data[i]);
+						if (text_bold) {
+							gfx_SetTextXY(gfx_GetTextX() - gfx_GetCharWidth(window->data[i]) + 1, gfx_GetTextY());
+							gfx_PrintChar(window->data[i]);
+							//gfx_SetTextXY(gfx_GetTextX() + 1, gfx_GetTextY());
+						}
+						cx += gfx_GetCharWidth(window->data[i]);
+						i++;
+					} while (window->data[i] != 0);
+					text_bold = false;
+					text_ital = false;
+					text_uline = false;
+					break;
+				case PS_BOLD:
+					text_bold = !text_bold;
+					break;
+				default:
+					break;
+			}
+		}
+
+		if (cx + gfx_GetCharWidth(window->data[i]) > bbx + bbw) {
+			cx = 0;
+			cy += 10;
+			gfx_SetTextXY(wx + bbx + cx, wy + bby + cy);
+		}
+		i++;
+	}
+
+	return outflag;
 }
