@@ -87,6 +87,9 @@ int main(void) {
 };
 	win0.data = pswindow_welcome;
 
+	new_window(windows, "woohoo!", 180, 56);
+	win0.data = pswindow_welcome;
+
 	/*new_window(windows, "Various tests", 256, 150);
 	win0.data = U8(
 "This window is for a few tests of the markup language this window manager-ish thing uses.\n\
@@ -195,17 +198,17 @@ Images:\n\
 
 		bool boundbox_start = cursor_in_rect(0, 240 - 28, 28, 28);
 		bool boundbox_titlebar_min = cursor_in_rect(
-			winright - spr_titlebar_right_width,
-			selwindow.y + 3,
-			11, 11);
+			winright - spr_titlebar_right_width + 1,
+			selwindow.y + 1,
+			15, 15);
 		bool boundbox_titlebar_max = cursor_in_rect(
-			winright - spr_titlebar_right_width + 12,
-			selwindow.y + 3,
-			11, 11);
+			winright - spr_titlebar_right_width + 18,
+			selwindow.y + 1,
+			15, 15);
 		bool boundbox_titlebar_close = cursor_in_rect(
-			winright - spr_titlebar_right_width + 24,
-			selwindow.y + 3,
-			11, 11);
+			winright - spr_titlebar_right_width + 37,
+			selwindow.y + 1,
+			15, 15);
 		bool boundbox_titlebar_full = cursor_in_rect(selwindow.x, selwindow.y, selwindow.width - spr_titlebar_right_width, WINTITLE_HEIGHT);
 		bool boundbox_resizecorner = cursor_in_rect(
 			winright - spr_resizewindow_width,

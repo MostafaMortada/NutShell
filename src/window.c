@@ -124,28 +124,49 @@ bool draw_window(struct window_t *window, struct context_t *shellcontext, bool s
 		gfx_FillRectangle(wx, wy + yoff, ww, wh);
 
 		if (window->bordered) {
-			gfx_SetColor(spr_titlebar_middle->data[0]);
-			gfx_Rectangle(wx, wy + yoff - 1, ww, wh + 1);
-			gfx_Rectangle(wx+1, wy + yoff - 1, ww - 2, wh);
+			if (selected) {
+				gfx_SetColor(spr_titlebar_middle->data[0]);
+				gfx_Rectangle(wx, wy + yoff - 1, ww, wh + 1);
+				gfx_Rectangle(wx+1, wy + yoff - 1, ww - 2, wh);
 
-//			ui_box(5 - (selected ? 1 : 0), wx, wy, ww, WINTITLE_HEIGHT, false);
-
-			{
-				int x = wx + spr_titlebar_left_width;
-				int wid = ww - spr_titlebar_left_width - spr_titlebar_right_width + 1;
-				for (int o = 0; o < spr_titlebar_middle_height; o++) {
-					gfx_SetColor(spr_titlebar_middle->data[o]);
-					gfx_HorizLine(x, wy + o, wid);
+				{
+					int x = wx + spr_titlebar_left_width;
+					int wid = ww - spr_titlebar_left_width - spr_titlebar_right_width + 1;
+					for (int o = 0; o < spr_titlebar_middle_height; o++) {
+						gfx_SetColor(spr_titlebar_middle->data[o]);
+						gfx_HorizLine(x, wy + o, wid);
+					}
 				}
+
+				gfx_TransparentSprite(spr_titlebar_left, wx, wy);
+				gfx_TransparentSprite(spr_titlebar_right, wx + ww - spr_titlebar_right_width, wy);
+
+				gfx_SetTextFGColor(COL_WHITE);
+				gfx_PrintStringXY(window->title, wx + 16, wy + 4);
+				//gfx_PrintStringXY(window->title, (wx + ww - gfx_GetStringWidth(window->title)) / 2, wy + 4); // Centered title
+				gfx_SetTextFGColor(COL_WHITE);
+			} else {
+				gfx_SetColor(spr_titlebar_middle_gray->data[0]);
+				gfx_Rectangle(wx, wy + yoff - 1, ww, wh + 1);
+				gfx_Rectangle(wx+1, wy + yoff - 1, ww - 2, wh);
+
+				{
+					int x = wx + spr_titlebar_left_width;
+					int wid = ww - spr_titlebar_left_width - spr_titlebar_right_width + 1;
+					for (int o = 0; o < spr_titlebar_middle_gray_height; o++) {
+						gfx_SetColor(spr_titlebar_middle_gray->data[o]);
+						gfx_HorizLine(x, wy + o, wid);
+					}
+				}
+
+				gfx_TransparentSprite(spr_titlebar_left_gray, wx, wy);
+				gfx_TransparentSprite(spr_titlebar_right_gray, wx + ww - spr_titlebar_right_gray_width, wy);
+
+				gfx_SetTextFGColor(COL_GRAY);
+				gfx_PrintStringXY(window->title, wx + 16, wy + 4);
+				//gfx_PrintStringXY(window->title, (wx + ww - gfx_GetStringWidth(window->title)) / 2, wy + 4); // Centered title
+				gfx_SetTextFGColor(COL_WHITE);
 			}
-
-			gfx_TransparentSprite(spr_titlebar_left, wx, wy);
-			gfx_TransparentSprite(spr_titlebar_right, wx + ww - spr_titlebar_right_width, wy);
-
-			gfx_SetTextFGColor(selected ? COL_WHITE : COL_GRAY);
-			gfx_PrintStringXY(window->title, wx + 4, wy + 4);
-			gfx_SetTextFGColor(COL_WHITE);
-
 		}
 		//ui_box(COL_GRAY, wx, wy + yoff, ww, wh, false);
 

@@ -12,7 +12,7 @@
 
 #define U8(str) ((const uint8_t *)(str))
 
-#define WINTITLE_HEIGHT 16
+#define WINTITLE_HEIGHT 17
 #define MAX_WINDOW_NUM 32
 #define GLYPH_WIDTH 6
 
