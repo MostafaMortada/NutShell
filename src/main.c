@@ -11,6 +11,7 @@
 #include "font.h"
 #include "ui.h"
 #include "window.h"
+#include "pista/include/scripts.h"
 //#include "filesystem.h"
 
 #define cursor_in_rect(x, y, w, h) (point_in_rect(shellcontext.cursorx, shellcontext.cursory, (x), (y), (w), (h)))
@@ -81,16 +82,11 @@ int main(void) {
 	//new_window(windows, "woohoo!", 180, 56);
 	blank_window(windows);
 	//win0.data = U8("\1\1This is NutShell. It is glorious.");
-	unsigned char pswindow_welcome[] =
-{
-    0x18,0x00,0x13,0x57,0x65,0x6c,0x63,0x6f,0x6d,0x65,0x21,0x00,0x01,0x0e,0x01,0x38,0x14,0x18,0x01,0x02,0x01,0x03,0x54,0x68,0x69,0x73,0x20,0x69,0x73,0x20,0x00,0x05,
-    0x03,0x4e,0x75,0x74,0x53,0x68,0x65,0x6c,0x6c,0x2e,0x00,0x02,0x03,0x02,0x04,0xff
-};
-	win0.data = pswindow_welcome;
+	win0.data = ps_script_welcome;
 
 	blank_window(windows);
 	//new_window(windows, "woohoo!", 180, 56);
-	win0.data = pswindow_welcome;
+	win0.data = ps_script_welcome;
 
 	/*new_window(windows, "Various tests", 256, 150);
 	win0.data = U8(

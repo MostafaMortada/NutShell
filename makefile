@@ -13,6 +13,8 @@ MAKE_GFX = cd $(GFXDIR) && $(CONVIMG)
 
 include $(shell cedev-config --makefile)
 
+pista:
+	@lua compilepistascripts.lua
 
 # stole this from ceashell makefile lmao
 installer:
