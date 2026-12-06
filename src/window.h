@@ -25,6 +25,8 @@
 #define PS_SECTION 24
 #define PS_END 255
 
+#define blank_window(windows) (new_window(windows, "Untitled", 64, 64))
+
 struct window_t {
 	bool active;
 	int x;

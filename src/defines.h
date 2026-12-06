@@ -12,7 +12,10 @@
 
 #define U8(str) ((const uint8_t *)(str))
 
-#define WINTITLE_HEIGHT 17
+//#define WINTITLE_HEIGHT 17
+#define WINTITLE_HEIGHT spr_titlebar_middle_height
+#define TASKBAR_HEIGHT 28
+#define TASKBAR_MARGIN 6
 #define MAX_WINDOW_NUM 32
 #define GLYPH_WIDTH 6
 
@@ -29,6 +32,18 @@ enum cursor_icon_t {
 	CURSOR_ICON_ALLDIR
 };
 
+enum taskbar_behavior_t {
+	TASKBAR_BEHAVIOR_SHOW = 0, // Always show taskbar
+	TASKBAR_BEHAVIOR_FLEE,     // Hide taskbar when window is near
+	TASKBAR_BEHAVIOR_HIDDEN    // Hide taskbar unless cursor is near
+};
+
+struct config_t {
+	int taskbar_height;
+	int taskbar_margin;
+	enum taskbar_behavior_t taskbar_behavior;
+};
+
 struct context_t {
 	int cursorx;
 	int cursory;
@@ -39,6 +54,7 @@ struct context_t {
 	float cursorvy; // "
 	int idwindow_selected; // index into window array (-1 if the desktop is selected)
 	enum cursor_icon_t cursoricon;
+	struct config_t config;
 };
 
 struct filename_t {

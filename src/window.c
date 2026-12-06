@@ -93,7 +93,7 @@ bool set_fullscreen_mode(struct window_t *window, bool fullscreen) {
 		window->x         = 0;
 		window->y         = 0;
 		window->width     = GFX_LCD_WIDTH;
-		window->height    = GFX_LCD_HEIGHT - 28 - (window->bordered ? WINTITLE_HEIGHT : 0);
+		window->height    = GFX_LCD_HEIGHT - TASKBAR_HEIGHT - TASKBAR_MARGIN - (window->bordered ? WINTITLE_HEIGHT : 0);
 	} else {
 		if (!window->fullscreen) return false;
 		window->x      = window->oldx;
@@ -164,7 +164,6 @@ bool draw_window(struct window_t *window, struct context_t *shellcontext, bool s
 
 				gfx_SetTextFGColor(COL_GRAY);
 				gfx_PrintStringXY(window->title, wx + 16, wy + 4);
-				//gfx_PrintStringXY(window->title, (wx + ww - gfx_GetStringWidth(window->title)) / 2, wy + 4); // Centered title
 				gfx_SetTextFGColor(COL_WHITE);
 			}
 		}
@@ -243,19 +242,18 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 				case PS_TEXT:
 					i++;
 					do {
-						if (cx + gfx_GetCharWidth(window->data[i]) > bbx + bbw) {
+						if (cx + gfx_GetCharWidth(window->data[i]) > bbw) {
 							cx = 0;
 							cy += 10;
 							gfx_SetTextXY(wx + bbx + cx, wy + bby + cy);
 						}
-						if (cy + 10 > bby + bbh) {
+						if (cy + 10 > bbh) {
 							break;
 						}
 						gfx_PrintChar(window->data[i]);
 						if (text_bold) {
 							gfx_SetTextXY(gfx_GetTextX() - gfx_GetCharWidth(window->data[i]) + 1, gfx_GetTextY());
 							gfx_PrintChar(window->data[i]);
-							//gfx_SetTextXY(gfx_GetTextX() + 1, gfx_GetTextY());
 						}
 						cx += gfx_GetCharWidth(window->data[i]);
 						i++;
@@ -272,7 +270,7 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 			}
 		}
 
-		if (cx + gfx_GetCharWidth(window->data[i]) > bbx + bbw) {
+		if (cx + gfx_GetCharWidth(window->data[i]) > bbw) {
 			cx = 0;
 			cy += 10;
 			gfx_SetTextXY(wx + bbx + cx, wy + bby + cy);

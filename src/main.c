@@ -78,16 +78,18 @@ int main(void) {
 
 	static struct window_t windows[MAX_WINDOW_NUM];
 
-	new_window(windows, "woohoo!", 180, 56);
+	//new_window(windows, "woohoo!", 180, 56);
+	blank_window(windows);
 	//win0.data = U8("\1\1This is NutShell. It is glorious.");
-	unsigned char pswindow_welcome[44] =
+	unsigned char pswindow_welcome[] =
 {
     0x18,0x00,0x13,0x57,0x65,0x6c,0x63,0x6f,0x6d,0x65,0x21,0x00,0x01,0x0e,0x01,0x38,0x14,0x18,0x01,0x02,0x01,0x03,0x54,0x68,0x69,0x73,0x20,0x69,0x73,0x20,0x00,0x05,
-    0x03,0x4e,0x75,0x74,0x53,0x68,0x65,0x6c,0x6c,0x2e,0x00,0xff
+    0x03,0x4e,0x75,0x74,0x53,0x68,0x65,0x6c,0x6c,0x2e,0x00,0x02,0x03,0x02,0x04,0xff
 };
 	win0.data = pswindow_welcome;
 
-	new_window(windows, "woohoo!", 180, 56);
+	blank_window(windows);
+	//new_window(windows, "woohoo!", 180, 56);
 	win0.data = pswindow_welcome;
 
 	/*new_window(windows, "Various tests", 256, 150);
@@ -314,15 +316,22 @@ Images:\n\
 			gfx_SetDrawBuffer();
 
 			gfx_FillScreen(COL_WALL);
-			//gfx_ScaledSprite_NoClip(bg_nut, 0, 0, 2, 1);
-			gfx_Sprite_NoClip(bg_nut_l, 0, 0);
-			gfx_Sprite_NoClip(bg_nut_r, 160, 0);
+			gfx_ScaledSprite_NoClip(bg_dr, 0, 0, 2, 1);
+			//gfx_Sprite_NoClip(bg_nut_l, 0, 0);
+			//gfx_Sprite_NoClip(bg_nut_r, 160, 0);
 
 			gfx_SetDrawBuffer();
 
-			ui_box(COL_GRAY, 0, 240-28, 28, 28, false);
-			ui_box(COL_GRAY, 28, 240-28, 320-28, 28, false);
-			gfx_TransparentSprite(spr_hazelnut1, 2, 240-26);
+			//ui_box(COL_GRAY, 0, 240-28, 28, 28, false);
+			//ui_box(COL_GRAY, 28, 240-28, 320-28, 28, false);
+			//gfx_TransparentSprite(spr_hazelnut1, 2, 240-26);
+
+			gfx_SetColor(COL_WHITE);
+			gfx_FillRectangle(TASKBAR_MARGIN, 240 - TASKBAR_HEIGHT - TASKBAR_MARGIN, 320 - TASKBAR_MARGIN * 2, TASKBAR_HEIGHT);
+			gfx_SetColor(COL_GRAY);
+			gfx_VertLine(TASKBAR_HEIGHT + TASKBAR_MARGIN, 240 - TASKBAR_HEIGHT + 4 - TASKBAR_MARGIN, TASKBAR_HEIGHT - 8);
+			//gfx_HorizLine(0, 239 - TASKBAR_HEIGHT, 320);
+			gfx_TransparentSprite(spr_startmenu, (TASKBAR_HEIGHT - spr_startmenu_width) / 2 + TASKBAR_MARGIN, (480 - TASKBAR_HEIGHT - spr_startmenu_height)/2 - TASKBAR_MARGIN);
 
 			int redr = -1; // i forgot why i made this variable
 			for (int i = MAX_WINDOW_NUM - 1; i >= 0; i--) {
