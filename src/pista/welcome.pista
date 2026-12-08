@@ -7,5 +7,8 @@ Section 1
 	Icon 1
 	Text "This is " 0
 	Bold Text "NutShell." 0
+	Icon 4
+	Icon 5
+	Icon 6
 
 End

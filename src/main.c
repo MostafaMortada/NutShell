@@ -76,17 +76,12 @@ int main(void) {
 	shellcontext.prev_mousedown = false;
 	shellcontext.idwindow_selected = 0;
 	shellcontext.cursoricon = 0;
+	shellcontext.taskbar_yoffset = 0;
 
 	static struct window_t windows[MAX_WINDOW_NUM];
 
-	//new_window(windows, "woohoo!", 180, 56);
-	blank_window(windows);
-	//win0.data = U8("\1\1This is NutShell. It is glorious.");
-	win0.data = ps_script_welcome;
-
-	blank_window(windows);
-	//new_window(windows, "woohoo!", 180, 56);
-	win0.data = ps_script_welcome;
+	new_ps_window(windows, ps_script_welcome);
+	new_ps_window(windows, ps_script_welcome);
 
 	/*new_window(windows, "Various tests", 256, 150);
 	win0.data = U8(
@@ -238,12 +233,14 @@ Images:\n\
 			}
 
 			if (boundbox_start) {
-				shellcontext.idwindow_selected = new_window(windows, "Start menu", 100, 150);
-				selwindow.x = 0;
-				selwindow.y = 240 - 150 - 28;
-				selwindow.bordered = false;
-				selwindow.resizable = false;
-				selwindow.data = U8("Start menu\n\6\2\1\xA" "About\7\nText\0NutShell CE Beta\nBy StephenM\nPlease do not redistribute\n\6\1Go back\7\n");
+				//shellcontext.idwindow_selected = new_window(windows, "Start menu", 100, 150);
+				//selwindow.x = 0;
+				//selwindow.y = 240 - 150 - 28;
+				//selwindow.bordered = false;
+				//selwindow.resizable = false;
+				//selwindow.data = U8("Start menu\n\6\2\1\xA" "About\7\nText\0NutShell CE Beta\nBy StephenM\nPlease do not redistribute\n\6\1Go back\7\n");
+				//selwindow.data = ps_script_start;
+				shellcontext.idwindow_selected = new_ps_window(windows, ps_script_start);
 				full_redraw = true;
 			}
 
@@ -295,7 +292,7 @@ Images:\n\
 
 		if (frame % 32 == 0 && selwindow.active) {
 			shellcontext.cursoricon = CURSOR_ICON_ARROW;
-			if (draw_window(&selwindow, &shellcontext, true, false, namelist_prgm, namelistsize_prgm)) full_redraw = true;
+			if (draw_window(&selwindow, &shellcontext, true, false)) full_redraw = true;
 		}
 
 		if (full_redraw) {
@@ -323,15 +320,15 @@ Images:\n\
 			//gfx_TransparentSprite(spr_hazelnut1, 2, 240-26);
 
 			gfx_SetColor(COL_WHITE);
-			gfx_FillRectangle(TASKBAR_MARGIN, 240 - TASKBAR_HEIGHT - TASKBAR_MARGIN, 320 - TASKBAR_MARGIN * 2, TASKBAR_HEIGHT);
+			gfx_FillRectangle(TASKBAR_MARGIN, 240 - TASKBAR_HEIGHT - TASKBAR_MARGIN + shellcontext.taskbar_yoffset, 320 - TASKBAR_MARGIN * 2, TASKBAR_HEIGHT);
 			gfx_SetColor(COL_GRAY);
-			gfx_VertLine(TASKBAR_HEIGHT + TASKBAR_MARGIN, 240 - TASKBAR_HEIGHT + 4 - TASKBAR_MARGIN, TASKBAR_HEIGHT - 8);
+			gfx_VertLine(TASKBAR_HEIGHT + TASKBAR_MARGIN, 240 - TASKBAR_HEIGHT + 4 - TASKBAR_MARGIN + shellcontext.taskbar_yoffset, TASKBAR_HEIGHT - 8);
 			//gfx_HorizLine(0, 239 - TASKBAR_HEIGHT, 320);
-			gfx_TransparentSprite(spr_startmenu, (TASKBAR_HEIGHT - spr_startmenu_width) / 2 + TASKBAR_MARGIN, (480 - TASKBAR_HEIGHT - spr_startmenu_height)/2 - TASKBAR_MARGIN);
+			gfx_TransparentSprite(spr_startmenu, (TASKBAR_HEIGHT - spr_startmenu_width) / 2 + TASKBAR_MARGIN, (480 - TASKBAR_HEIGHT - spr_startmenu_height)/2 - TASKBAR_MARGIN + shellcontext.taskbar_yoffset);
 
 			int redr = -1; // i forgot why i made this variable
 			for (int i = MAX_WINDOW_NUM - 1; i >= 0; i--) {
-				if (windows[i].active) redr = draw_window(&windows[i], &shellcontext, i == shellcontext.idwindow_selected, true, namelist_prgm, namelistsize_prgm) ? i : redr;
+				if (windows[i].active) redr = draw_window(&windows[i], &shellcontext, i == shellcontext.idwindow_selected, true) ? i : redr;
 			}
 			/*
 			if (redr != -1) {
@@ -399,6 +396,17 @@ Images:\n\
 				gfx_TransparentSprite(cur_arrow, shellcontext.cursorx, shellcontext.cursory);
 				break;
 		}
+
+		/*
+		gfx_SetTextBGColor(COL_WHITE);
+		gfx_SetTextFGColor(COL_BLACK);
+		gfx_SetTextXY(0, 0);
+		gfx_PrintInt(win0.x, 8); gfx_PrintString(", ");
+		gfx_PrintInt(win0.y, 8);
+		gfx_SetTextXY(0, 8);
+		gfx_PrintInt(win0.width, 8); gfx_PrintString(", ");
+		gfx_PrintInt(win0.height, 8);
+		*/
 		frame++;
 	}
 

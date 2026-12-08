@@ -54,6 +54,7 @@ struct context_t {
 	float cursorvy; // "
 	int idwindow_selected; // index into window array (-1 if the desktop is selected)
 	enum cursor_icon_t cursoricon;
+	int taskbar_yoffset;
 	struct config_t config;
 };
 

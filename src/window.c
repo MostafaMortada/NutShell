@@ -105,7 +105,7 @@ bool set_fullscreen_mode(struct window_t *window, bool fullscreen) {
 	return true;
 }
 
-bool draw_window(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents, struct filename_t *files, int file_count) {
+bool draw_window(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents/*, struct filename_t *files, int file_count*/) {
 	bool full_redraw = false;
 	if (window == NULL) return false;
 	gfx_SetClipRegion(0, 0, 320, 240);
@@ -174,7 +174,7 @@ bool draw_window(struct window_t *window, struct context_t *shellcontext, bool s
 		}
 	}
 	gfx_SetTextFGColor(COL_BLACK);
-	if (!draw_contents && !selected) return false;
+	//if (!draw_contents && !selected) return false;
 
 	int outflag = exec_pistascript(window, shellcontext, selected, draw_contents);
 	if (outflag & 1<<0) {
@@ -239,6 +239,28 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 					if (draw_contents) gfx_TransparentSprite(icon, gfx_GetTextX(), gfx_GetTextY());
 					cx += icon->width;
 					break;
+				case PS_CURSOR:
+					cx = window->data[i + 1] + window->data[i + 2] * 256;
+					cy = window->data[i + 3];
+					i += 3;
+					break;
+				case PS_DRAWBUTTON:
+					gfx_SetColor(COL_GRAY);
+					gfx_Rectangle(gfx_GetTextX(), gfx_GetTextY(), window->data[i + 1] + window->data[i + 2] * 256, window->data[i + 3]);
+					i += 3;
+					break;
+				case PS_BUTTON: {
+					int bx = wx + bbx + window->data[i + 1] + window->data[i + 2] * 256;
+					int by = wy + bby + window->data[i + 3];
+					int bw = window->data[i + 4] + window->data[i + 5] * 256;
+					int bh = window->data[i + 6];
+					i += 6;
+					if (cursor_in_rect(bx, by, bw, bh) && shellcontext->mousedown && !shellcontext->prev_mousedown_slowtimer) break;
+					do {
+						i++;
+					} while (window->data[i] != PS_ENDBUTTON);
+					break;
+				}
 				case PS_TEXT:
 					i++;
 					do {
@@ -254,6 +276,7 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 						if (text_bold) {
 							gfx_SetTextXY(gfx_GetTextX() - gfx_GetCharWidth(window->data[i]) + 1, gfx_GetTextY());
 							gfx_PrintChar(window->data[i]);
+							cx++;
 						}
 						cx += gfx_GetCharWidth(window->data[i]);
 						i++;
@@ -270,11 +293,11 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 			}
 		}
 
-		if (cx + gfx_GetCharWidth(window->data[i]) > bbw) {
+		/*if (cx + gfx_GetCharWidth(window->data[i]) > bbw) {
 			cx = 0;
 			cy += 10;
 			gfx_SetTextXY(wx + bbx + cx, wy + bby + cy);
-		}
+		}*/
 		i++;
 	}
 

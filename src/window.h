@@ -16,6 +16,9 @@
 #define PS_BR 10
 #define PS_CURSOR 11
 #define PS_BOUNDBOX 12
+#define PS_BUTTON 15
+#define PS_ENDBUTTON 16
+#define PS_DRAWBUTTON 17
 #define PS_MAIN 18
 #define PS_SETWINDOWTITLE 19
 #define PS_CENTERWINDOW 20
@@ -25,7 +28,10 @@
 #define PS_SECTION 24
 #define PS_END 255
 
+#define cursor_in_rect(x, y, w, h) (point_in_rect(shellcontext->cursorx, shellcontext->cursory, (x), (y), (w), (h)))
+
 #define blank_window(windows) (new_window(windows, "Untitled", 64, 64))
+#define new_ps_window(windows, thing) new_window(windows, "Untitled", 64, 64); win0.data = thing; draw_window(&win0, &shellcontext, false, false);
 
 struct window_t {
 	bool active;
@@ -50,7 +56,7 @@ struct window_t {
 int new_window(struct window_t *windows, const char *title, int width, int height);
 void bring_to_front(struct window_t *windows, int index);
 bool set_fullscreen_mode(struct window_t *window, bool fullscreen);
-bool draw_window(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents, struct filename_t *files, int file_count);
+bool draw_window(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents);
 int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents);
 
 #endif

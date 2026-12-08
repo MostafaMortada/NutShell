@@ -1,0 +1,16 @@
+Section 0
+	SetWindowTitle "Start menu" 0
+	SetWindowDim 120 170
+	CenterWindow
+
+Section 1
+	button 5 10 40 10
+		cursor 5 40
+		text "huh?" 0
+	endbutton
+	bold text "Start menu" 0
+	br
+	cursor 5 10
+	drawbutton 40 10
+
+End
