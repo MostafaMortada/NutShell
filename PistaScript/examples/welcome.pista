@@ -1,0 +1,11 @@
+Section 0
+	SetWindowTitle "Welcome!" 0
+	SetWindowDim 270 56
+	CenterWindow
+
+Section 1
+	Icon 1
+	Text "This is " 0
+	Bold Text "NutShell." 0
+
+End

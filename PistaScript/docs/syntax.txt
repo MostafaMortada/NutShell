@@ -1,0 +1,51 @@
+* ENDSECTION
+  page terminator
+
+* SETWINDOWDIM wwidth height
+  self-explanatory
+
+* SETWINDOWTITLE "string" 0
+
+* CENTERWINDOW
+
+* ICON id
+  draws an icon, see icons and their indices in the NutShell repository in `src/gfx/icons/`
+
+* TEXT "string" 0
+  prints a string, and turns off all style effects after finishing.
+
+* BOLD
+  toggles bold
+
+* ITAL
+  toggles italics
+
+* ULINE
+  toggles underline
+
+* BACKSPACE
+  does nothing
+
+* TAB
+  does nothing
+
+* BR
+  line break
+
+* CURSOR xx y
+  sets cursor position
+
+* BOUNDBOX xx y wwidth height
+  sets the bounding box for drawing.
+  coordinates in other commands are taken relative to this box.
+  the coordinates in this command are relative to the window corner.
+
+* SPRITE sectionnum
+  more info later
+
+* SETVAR
+
+* BUTTON xx y wwidth height
+  When cursor clicks this area, execute commands after this until reaching ENDBUTTON.
+
+* DRAWBUTTON wwidth height

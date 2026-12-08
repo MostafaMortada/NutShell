@@ -1,0 +1,7 @@
+SETWINDOWDIM 70 40
+SETWINDOWTITLE "Thing" 0
+ICON 3
+TEXT "Hello World!" 0 BR
+TEXT "This text is " 0
+BOLD TEXT "bold" 0
+ENDSECTION

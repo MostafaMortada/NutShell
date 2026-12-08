@@ -1,6 +1,3 @@
 [submodule "NutShell-Installer"]
 	path = NutShell-Installer
 	url = https://github.com/MostafaMortada/NutShell-Installer.git
-[submodule "PistaScript"]
-	path = PistaScript
-	url = https://github.com/MostafaMortada/PistaScript.git
