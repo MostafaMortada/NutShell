@@ -194,10 +194,10 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 	int wh = window->height;
 
 	// Bounding box
-	int bbx = 4;
+	int bbx = 2;
 	int bby = 2;
-	int bbw = ww - 8;
-	int bbh = wh - 2;
+	int bbw = ww - 4;
+	int bbh = wh - 4;
 
 	int cx = 0;
 	int cy = 0;
@@ -211,11 +211,13 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 	int mainsection = 0;
 
 	int i = window->dataoffset;
+	gfx_SetClipRegion(0, 0, 320, 240);
 	for (;;) {
 		if (window->data[i] == PS_END) {
 			break;
 		} else {
 			gfx_SetTextXY(wx + bbx + cx, wy + bby + cy);
+			gfx_SetClipRegion(wx + bbx, wy + bby, wx + bbx + bbw, wy + bby + bbh);
 			switch (window->data[i]) {
 				case PS_SECTION:
 					window->dataoffset = i;
@@ -229,6 +231,26 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 				case PS_SETWINDOWTITLE:
 					window->title = (char*)(window->data + i + 1);
 					break;
+				case PS_SETWINDOWOPTION: {
+					switch (window->data[i+1]) {
+						case PS_BORDERED:
+							window->bordered = window->data[i+2] != PS_FALSE;
+							break;
+						case PS_FULLSCREEN:
+							window->fullscreen = window->data[i+2] != PS_FALSE;
+							break;
+						case PS_RESIZABLE:
+							window->resizable = window->data[i+2] != PS_FALSE;
+							break;
+						case PS_ACTIVE:
+							window->active = window->data[i+2] != PS_FALSE;
+							break;
+						default:
+							break;
+					}
+					i += 2;
+					break;
+				}
 				case PS_CENTERWINDOW:
 					window->x = (GFX_LCD_WIDTH - window->width) / 2;
 					window->y = (GFX_LCD_HEIGHT - 28 - WINTITLE_HEIGHT - window->height) / 2;
@@ -300,6 +322,8 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 		}*/
 		i++;
 	}
+
+	gfx_SetClipRegion(0, 0, 320, 240);
 
 	return outflag;
 }

@@ -24,9 +24,18 @@
 #define PS_CENTERWINDOW 20
 #define PS_IF 21
 #define PS_ENDIF 22
-#define PS_GOPAGE 23
+#define PS_GOSECTION 23
 #define PS_SECTION 24
+#define PS_SETWINDOWOPTION 25
 #define PS_END 255
+#define PS_BORDERED 0
+#define PS_FULLSCREEN 1
+#define PS_RESIZABLE 2
+#define PS_ACTIVE 3
+#define PS_FALSE 0
+#define PS_TRUE 1
+#define PS_NO 0
+#define PS_YES 1
 
 #define cursor_in_rect(x, y, w, h) (point_in_rect(shellcontext->cursorx, shellcontext->cursory, (x), (y), (w), (h)))
 

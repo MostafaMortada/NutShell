@@ -5,6 +5,7 @@
 #include <keypadc.h>
 #include <stdbool.h>
 #include <sys/lcd.h>
+#include <sys/rtc.h>
 #include <ti/vars.h>
 #include <string.h>
 #include "defines.h"
@@ -233,13 +234,6 @@ Images:\n\
 			}
 
 			if (boundbox_start) {
-				//shellcontext.idwindow_selected = new_window(windows, "Start menu", 100, 150);
-				//selwindow.x = 0;
-				//selwindow.y = 240 - 150 - 28;
-				//selwindow.bordered = false;
-				//selwindow.resizable = false;
-				//selwindow.data = U8("Start menu\n\6\2\1\xA" "About\7\nText\0NutShell CE Beta\nBy StephenM\nPlease do not redistribute\n\6\1Go back\7\n");
-				//selwindow.data = ps_script_start;
 				shellcontext.idwindow_selected = new_ps_window(windows, ps_script_start);
 				full_redraw = true;
 			}
@@ -325,6 +319,17 @@ Images:\n\
 			gfx_VertLine(TASKBAR_HEIGHT + TASKBAR_MARGIN, 240 - TASKBAR_HEIGHT + 4 - TASKBAR_MARGIN + shellcontext.taskbar_yoffset, TASKBAR_HEIGHT - 8);
 			//gfx_HorizLine(0, 239 - TASKBAR_HEIGHT, 320);
 			gfx_TransparentSprite(spr_startmenu, (TASKBAR_HEIGHT - spr_startmenu_width) / 2 + TASKBAR_MARGIN, (480 - TASKBAR_HEIGHT - spr_startmenu_height)/2 - TASKBAR_MARGIN + shellcontext.taskbar_yoffset);
+
+			gfx_SetTextFGColor(COL_BLACK);
+			gfx_SetTextBGColor(COL_WHITE);
+			gfx_SetTextXY(286 - TASKBAR_MARGIN, 240 - TASKBAR_HEIGHT/2 - TASKBAR_MARGIN + shellcontext.taskbar_yoffset - 4);
+			{
+				uint8_t time[3];
+				boot_GetTime(&time[0], &time[1], &time[2]);
+				gfx_PrintUInt(time[2], 2);
+				gfx_PrintChar(':');
+				gfx_PrintUInt(time[1], 2);
+			}
 
 			int redr = -1; // i forgot why i made this variable
 			for (int i = MAX_WINDOW_NUM - 1; i >= 0; i--) {

@@ -42,31 +42,52 @@ local plaintext = handle:read("a")
 handle:close()
 
 local tokens = {
-	["END"] = 0xFF,
-	["SETWINDOWDIM"] = 1,
-	["ICON"] = 2,
-	["TEXT"] = 3,
-	["ENDTEXT"] = 4,
-	["BOLD"] = 5,
-	["ITAL"] = 6,
-	["ULINE"] = 7,
-	["BACKSPACE"] = 8,
-	["TAB"] = 9,
-	["BR"] = 10,
-	["CURSOR"] = 11,
-	["BOUNDBOX"] = 12,
-	["SPRITE"] = 13,
-	["SETVAR"] = 14,
-	["BUTTON"] = 15,
-	["ENDBUTTON"] = 16,
-	["DRAWBUTTON"] = 17,
-	["MAIN"] = 18,
-	["SETWINDOWTITLE"] = 19,
-	["CENTERWINDOW"] = 20,
-	["IF"] = 21,
-	["ENDIF"] = 22,
-	["GOSECTION"] = 23,
-	["SECTION"] = 24,
+	-- Commands
+	END = 0xFF,
+	SETWINDOWDIM = 1,
+	ICON = 2,
+	TEXT = 3,
+	ENDTEXT = 4,
+	BOLD = 5,
+	ITAL = 6,
+	ULINE = 7,
+	BACKSPACE = 8,
+	TAB = 9,
+	BR = 10,
+	CURSOR = 11,
+	BOUNDBOX = 12,
+	SPRITE = 13,
+	SETVAR = 14,
+	BUTTON = 15,
+	ENDBUTTON = 16,
+	DRAWBUTTON = 17,
+	MAIN = 18,
+	SETWINDOWTITLE = 19,
+	CENTERWINDOW = 20,
+	IF = 21,
+	ENDIF = 22,
+	GOSECTION = 23,
+	SECTION = 24,
+	SETWINDOWOPTION = 25,
+
+	-- SETWINDOWFLAG options
+	BORDERED = 0,
+	FULLSCREEN = 1,
+	RESIZABLE = 2,
+	ACTIVE = 3,
+
+	FALSE = 0,
+	TRUE = 1,
+	NO = 0,
+	YES = 1,
+
+	-- BOUNDBOX options
+	FULL = 0,
+	XMIN = 1,
+	XMAX = 2,
+	YMIN = 3,
+	YMAX = 4,
+
 }
 
 local tbl = split(plaintext)
@@ -87,26 +108,16 @@ i = 1
 while i <= #tbl do
 	--if type(tbl[i]) ~= "string" then
 		if tbl[i] == "CURSOR" or tbl[i] == "DRAWBUTTON" or tbl[i] == "SETWINDOWDIM" then
-			--if tbl[i + 1] < 256 then
-			--	table.insert(tbl, i + 1, 0)
-			--else
-				local t = tbl[i + 1]
-				tbl[i + 1] = math.floor(t / 256)
-				table.insert(tbl, i + 1, t % 256)
-			--end
+			local t = tbl[i + 1]
+			tbl[i + 1] = math.floor(t / 256)
+			table.insert(tbl, i + 1, t % 256)
 		end
 		if tbl[i] == "BOUNDBOX" or tbl[i] == "BUTTON" then
-			--if tbl[i + 3] < 256 then
-			--	table.insert(tbl, i + 3, 0)
-			--else
 			do
 				local t = tbl[i + 3]
 				tbl[i + 3] = math.floor(t / 256)
 				table.insert(tbl, i + 3, t % 256)
 			end
-			--if tbl[i + 1] < 256 then
-			--	table.insert(tbl, i + 1, 0)
-			--else
 			do
 				local t = tbl[i + 1]
 				tbl[i + 1] = math.floor(t / 256)

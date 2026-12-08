@@ -1,16 +1,18 @@
 Section 0
 	SetWindowTitle "Start menu" 0
 	SetWindowDim 120 170
+	SetWindowOption Bordered No
+	SetWindowOption Resizable No
 	CenterWindow
 
 Section 1
-	button 5 10 40 10
-		cursor 5 40
-		text "huh?" 0
-	endbutton
-	bold text "Start menu" 0
+	Button 5 10 40 10
+		Cursor 5 40
+		Text "huh?" 0
+	EndButton
+	Bold Text "Start menu" 0
 	br
-	cursor 5 10
-	drawbutton 40 10
+	Cursor 5 10
+	DrawButton 40 10
 
 End
