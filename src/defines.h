@@ -23,6 +23,7 @@
 #define COL_BLACK 1
 #define COL_WHITE 2
 #define COL_GRAY 3
+#define COL_SELECT 4
 #define COL_WALL 10
 
 enum cursor_icon_t {

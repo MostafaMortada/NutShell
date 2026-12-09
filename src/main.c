@@ -81,7 +81,7 @@ int main(void) {
 	shellcontext.cursoricon = 0;
 	shellcontext.taskbar_yoffset = 0;
 
-	strcpy(shellcontext.config.wallpaper_appvar, "KURAPIKA");
+	strcpy(shellcontext.config.wallpaper_appvar, "DR1");
 
 	load_wallpaper(shellcontext.config.wallpaper_appvar);
 
@@ -219,16 +219,17 @@ Images:\n\
 
 		//if (shellcontext.idwindow_selected == -1 || !selwindow.active)
 
-		int winright = selwindow.x + selwindow.width;
-		int winbottom = selwindow.y + selwindow.height + (selwindow.bordered ? WINTITLE_HEIGHT : 0);
+		int tbar_y = 240 - TASKBAR_HEIGHT - TASKBAR_MARGIN + shellcontext.taskbar_yoffset;
+		bool boundbox_start = cursor_in_rect((TASKBAR_HEIGHT - spr_startmenu_width) / 2 + TASKBAR_MARGIN, tbar_y + TASKBAR_HEIGHT/2 - spr_startmenu_height/2, spr_startmenu_width, spr_startmenu_height);
 
-		bool boundbox_start = cursor_in_rect(0, 240 - 28, 28, 28);
 		bool boundbox_titlebar_min = false;
 		bool boundbox_titlebar_max = false;
 		bool boundbox_titlebar_close = false;
 		bool boundbox_titlebar_full = false;
 		bool boundbox_resizecorner = false;
 		if (shellcontext.idwindow_selected != DESKTOP) {
+			int winright = selwindow.x + selwindow.width;
+			int winbottom = selwindow.y + selwindow.height + (selwindow.bordered ? WINTITLE_HEIGHT : 0);
 			boundbox_titlebar_min = cursor_in_rect(
 				winright - spr_titlebar_right_width + 1,
 				selwindow.y + 1,
@@ -250,10 +251,37 @@ Images:\n\
 		}
 
 		if (!resizing_window && !dragging_window && click) {
+			if (cursor_in_rect(TASKBAR_MARGIN, 240 - TASKBAR_HEIGHT - TASKBAR_MARGIN + shellcontext.taskbar_yoffset, 320 - TASKBAR_MARGIN * 2, TASKBAR_HEIGHT)) {
+
+			if (boundbox_start) {
+				shellcontext.idwindow_selected = new_ps_window(windows, ps_script_start);
+				full_redraw = true;
+			}
+
+			int ic = 0;
+			for (int i = 0; i < MAX_WINDOW_NUM; i++) {
+				int o = get_winindex_by_pid(windows, i);
+				if (o != -1 && windows[o].icon) {
+					int x = 38 + TASKBAR_MARGIN + ic * 24;
+					int y = tbar_y + TASKBAR_HEIGHT/2 - 8;
+					if (shellcontext.mousedown && !shellcontext.prev_mousedown && cursor_in_rect(x - 4, tbar_y, 24, TASKBAR_HEIGHT)) {
+						shellcontext.idwindow_selected = 0;
+						windows[o].minimized = false;
+						bring_to_front(windows, o);
+						full_redraw = true;
+						break;
+					}
+					ic++;
+				}
+			}
+
+			} else {
+
+
 			{
 				bool cursoronbg = true;
 				for (int i = 0; i < MAX_WINDOW_NUM; i++) {
-					if (windows[i].active && cursor_in_rect(windows[i].x, windows[i].y, windows[i].width, windows[i].height + (windows[i].bordered ? WINTITLE_HEIGHT : 0))) {
+					if (windows[i].active && !windows[i].minimized && cursor_in_rect(windows[i].x, windows[i].y, windows[i].width, windows[i].height + (windows[i].bordered ? WINTITLE_HEIGHT : 0))) {
 						cursoronbg = false;
 						//if (i == 0) {shellcontext.idwindow_selected = 0; break;}
 						if (i == shellcontext.idwindow_selected) break;
@@ -265,20 +293,17 @@ Images:\n\
 						break;
 					}
 				}
-				if (cursoronbg) { // If no window under cursor, select the background
+				if (cursoronbg && shellcontext.idwindow_selected != DESKTOP) { // If no window under cursor, select the background
 					shellcontext.idwindow_selected = DESKTOP;
 					full_redraw = true;
 				}
 			}
 
-			if (boundbox_start) {
-				shellcontext.idwindow_selected = new_ps_window(windows, ps_script_start);
-				full_redraw = true;
-			}
-
 			if (selwindow.bordered) {
 				if (boundbox_titlebar_min) {
-					// nothing yet
+					selwindow.minimized = true;
+					shellcontext.idwindow_selected = DESKTOP;
+					full_redraw = true;
 				} else if (boundbox_titlebar_max) {
 					set_fullscreen_mode(&selwindow, !selwindow.fullscreen);
 					full_redraw = true;
@@ -296,6 +321,8 @@ Images:\n\
 				resizing_window = true;
 				cx_at_drago = shellcontext.cursorx;
 				cy_at_drago = shellcontext.cursory;
+			}
+
 			}
 
 		}
@@ -329,6 +356,7 @@ Images:\n\
 			}
 		}
 
+
 		if (full_redraw) {
 			full_redraw = false;
 
@@ -347,10 +375,21 @@ Images:\n\
 
 			gfx_SetDrawBuffer();
 
+			int redr = -1; // i forgot why i made this variable
+			for (int i = MAX_WINDOW_NUM - 1; i >= 0; i--) {
+				if (windows[i].active && !windows[i].minimized) redr = draw_window(&windows[i], &shellcontext, i == shellcontext.idwindow_selected, true) ? i : redr;
+			}
+
 			int tbar_y = 240 - TASKBAR_HEIGHT - TASKBAR_MARGIN + shellcontext.taskbar_yoffset;
 
 			gfx_SetColor(COL_WHITE);
 			gfx_FillRectangle(TASKBAR_MARGIN, tbar_y, 320 - TASKBAR_MARGIN * 2, TASKBAR_HEIGHT);
+			/*for (int r = tbar_y; r < tbar_y + TASKBAR_HEIGHT; r+=2) {
+				for (int c = TASKBAR_MARGIN; c < 320 - TASKBAR_MARGIN; c+=2) {
+					gfx_SetPixel(c, r);
+					gfx_SetPixel(c+1, r+1);
+				}
+			}*/
 			gfx_SetColor(COL_GRAY);
 			gfx_VertLine(TASKBAR_HEIGHT + TASKBAR_MARGIN, tbar_y + 4, TASKBAR_HEIGHT - 8);
 			//gfx_HorizLine(0, 239 - TASKBAR_HEIGHT, 320);
@@ -367,37 +406,19 @@ Images:\n\
 				gfx_PrintUInt(time[1], 2);
 			}
 
-			{
 			int ic = 0;
+			gfx_SetColor(COL_SELECT);
 			for (int i = 0; i < MAX_WINDOW_NUM; i++) {
 				int o = get_winindex_by_pid(windows, i);
 				if (o != -1 && windows[o].icon) {
-					//gfx_SetColor(COL_GRAY);
-					int x = 32 + TASKBAR_MARGIN + ic * 20;
+					int x = 38 + TASKBAR_MARGIN + ic * 24;
 					int y = tbar_y + TASKBAR_HEIGHT/2 - 8;
-					if (shellcontext.mousedown && !shellcontext.prev_mousedown && cursor_in_rect(x, y, windows[o].icon->width, windows[o].icon->height)) {
-						shellcontext.idwindow_selected = 0;
-						bring_to_front(windows, o);
-						full_redraw = true;
-						break;
-					}
-					//gfx_FillRectangle(x-1, y-1, 2+windows[o].icon->width, 2+windows[o].icon->height);
+					if (shellcontext.idwindow_selected == o) gfx_FillRectangle(x-4, tbar_y, 24, TASKBAR_HEIGHT);
 					gfx_TransparentSprite(windows[o].icon, x, y);
 					ic++;
 				}
 			}
-			}
-
-			int redr = -1; // i forgot why i made this variable
-			for (int i = MAX_WINDOW_NUM - 1; i >= 0; i--) {
-				if (windows[i].active) redr = draw_window(&windows[i], &shellcontext, i == shellcontext.idwindow_selected, true) ? i : redr;
-			}
-			/*
-			if (redr != -1) {
-				for (int i = redr; i >= 0; i--) {
-				}
-			}
-			*/
+			if (full_redraw) continue;
 
 			gfx_BlitBuffer();
 		}
