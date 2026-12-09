@@ -47,12 +47,34 @@ const gfx_sprite_t *icons[] = {
 	return -1;
 }*/
 
+int smallest_available_pid(struct window_t *windows) {
+	int pid = 0;
+	for (int i = 0; i < MAX_WINDOW_NUM; i++) {
+		if (windows[i].active && windows[i].pid == pid) {
+			pid++;
+			i = -1;
+		}
+	}
+	return pid;
+}
+
+int get_winindex_by_pid(struct window_t *windows, int pid) {
+	for (int i = 0; i < MAX_WINDOW_NUM; i++) {
+		if (windows[i].active && windows[i].pid == pid) {
+			return i;
+		}
+	}
+	return -1;
+}
+
 int new_window(struct window_t *windows, const char *title, int width, int height) {
 	int index = MAX_WINDOW_NUM - 1;
 	for (int i = 0; i < MAX_WINDOW_NUM; i++) {
 		if (!windows[i].active) {
 			struct window_t *window = &windows[i];
 			window->active = true;
+			window->pid = 0xFFFFFF;
+			window->pid = smallest_available_pid(windows);
 			window->title = title;
 			window->x = (GFX_LCD_WIDTH - width) / 2;
 			window->y = (GFX_LCD_HEIGHT - 28 - WINTITLE_HEIGHT - height) / 2;
@@ -61,6 +83,7 @@ int new_window(struct window_t *windows, const char *title, int width, int heigh
 			window->data = U8("Blank window");
 			window->dataoffset = 0;
 			window->bordered = true;
+			window->minimized = false;
 			window->fullscreen = false;
 			window->resizable = true;
 			index = i;
@@ -142,7 +165,7 @@ bool draw_window(struct window_t *window, struct context_t *shellcontext, bool s
 				gfx_TransparentSprite(spr_titlebar_right, wx + ww - spr_titlebar_right_width, wy);
 
 				gfx_SetTextFGColor(COL_WHITE);
-				gfx_PrintStringXY(window->title, wx + 16, wy + 4);
+				gfx_PrintStringXY(window->title, wx + 24, wy + 4);
 				//gfx_PrintStringXY(window->title, (wx + ww - gfx_GetStringWidth(window->title)) / 2, wy + 4); // Centered title
 				gfx_SetTextFGColor(COL_WHITE);
 			} else {
@@ -163,8 +186,12 @@ bool draw_window(struct window_t *window, struct context_t *shellcontext, bool s
 				gfx_TransparentSprite(spr_titlebar_right_gray, wx + ww - spr_titlebar_right_gray_width, wy);
 
 				gfx_SetTextFGColor(COL_GRAY);
-				gfx_PrintStringXY(window->title, wx + 16, wy + 4);
+				gfx_PrintStringXY(window->title, wx + 24, wy + 4);
 				gfx_SetTextFGColor(COL_WHITE);
+			}
+
+			if (window->icon != NULL) {
+				gfx_TransparentSprite(window->icon, wx + 5, wy + (WINTITLE_HEIGHT - window->icon->height)/2);
 			}
 		}
 		//ui_box(COL_GRAY, wx, wy + yoff, ww, wh, false);

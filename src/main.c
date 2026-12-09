@@ -20,6 +20,7 @@
 
 #define selwindow (windows[shellcontext.idwindow_selected])
 #define win0 (windows[0])
+#define DESKTOP -1
 
 int main(void) {
 	//if (0 == NtShIcon_init()) return 1;
@@ -80,7 +81,7 @@ int main(void) {
 	shellcontext.cursoricon = 0;
 	shellcontext.taskbar_yoffset = 0;
 
-	strcpy(shellcontext.config.wallpaper_appvar, "CLOUDS");
+	strcpy(shellcontext.config.wallpaper_appvar, "KURAPIKA");
 
 	load_wallpaper(shellcontext.config.wallpaper_appvar);
 
@@ -137,14 +138,14 @@ Images:\n\
 	gfx_FillScreen(COL_WHITE);
 	gfx_SetTextFGColor(COL_BLACK);
 	gfx_SetTextBGColor(COL_WHITE);
-	gfx_PrintStringXY("lcd_Palette", 0, 0);
+	gfx_PrintStringXY("lcd_Palette", 10, 10);
 	for (int r = 0; r < 8; r++) {
 		for (int c = 0; c < 32; c++) {
 			gfx_SetColor(r * 32 + c);
-			gfx_FillRectangle(c * 10, r * 10 + 10, 10, 10);
+			gfx_FillRectangle(c * 10, r * 10 + 30, 10, 10);
 		}
 	}
-	gfx_PrintStringXY("Wallpaper appvar name: ", 0, 100);
+	gfx_PrintStringXY("Wallpaper appvar name: ", 0, 120);
 	gfx_PrintString(shellcontext.config.wallpaper_appvar);
 
 	while (kb_AnyKey());
@@ -160,9 +161,10 @@ Images:\n\
 		kb_Scan();
 		if (!dragging_window && !shellcontext.mousedown) {
 			if (kb_IsDown(kb_KeyGraph)) break;
-			if (kb_IsDown(kb_KeyClear)) {
+			if (kb_IsDown(kb_KeyClear) && shellcontext.idwindow_selected != DESKTOP) {
 				selwindow.active = false;
 				full_redraw = true;
+				shellcontext.idwindow_selected = DESKTOP;
 			}
 		}
 
@@ -221,33 +223,39 @@ Images:\n\
 		int winbottom = selwindow.y + selwindow.height + (selwindow.bordered ? WINTITLE_HEIGHT : 0);
 
 		bool boundbox_start = cursor_in_rect(0, 240 - 28, 28, 28);
-		bool boundbox_titlebar_min = cursor_in_rect(
-			winright - spr_titlebar_right_width + 1,
-			selwindow.y + 1,
-			15, 15);
-		bool boundbox_titlebar_max = cursor_in_rect(
-			winright - spr_titlebar_right_width + 18,
-			selwindow.y + 1,
-			15, 15);
-		bool boundbox_titlebar_close = cursor_in_rect(
-			winright - spr_titlebar_right_width + 37,
-			selwindow.y + 1,
-			15, 15);
-		bool boundbox_titlebar_full = cursor_in_rect(selwindow.x, selwindow.y, selwindow.width - spr_titlebar_right_width, WINTITLE_HEIGHT);
-		bool boundbox_resizecorner = cursor_in_rect(
-			winright - spr_resizewindow_width,
-			winbottom - spr_resizewindow_height,
-			spr_resizewindow_width,
-			spr_resizewindow_height);
+		bool boundbox_titlebar_min = false;
+		bool boundbox_titlebar_max = false;
+		bool boundbox_titlebar_close = false;
+		bool boundbox_titlebar_full = false;
+		bool boundbox_resizecorner = false;
+		if (shellcontext.idwindow_selected != DESKTOP) {
+			boundbox_titlebar_min = cursor_in_rect(
+				winright - spr_titlebar_right_width + 1,
+				selwindow.y + 1,
+				15, 15);
+			boundbox_titlebar_max = cursor_in_rect(
+				winright - spr_titlebar_right_width + 18,
+				selwindow.y + 1,
+				15, 15);
+			boundbox_titlebar_close = cursor_in_rect(
+				winright - spr_titlebar_right_width + 37,
+				selwindow.y + 1,
+				15, 15);
+			boundbox_titlebar_full = cursor_in_rect(selwindow.x, selwindow.y, selwindow.width - spr_titlebar_right_width, WINTITLE_HEIGHT);
+			boundbox_resizecorner = cursor_in_rect(
+				winright - spr_resizewindow_width,
+				winbottom - spr_resizewindow_height,
+				spr_resizewindow_width,
+				spr_resizewindow_height);
+		}
 
-//		if (shellcontext.mousedown && !shellcontext.prev_mousedown) {
 		if (!resizing_window && !dragging_window && click) {
 			{
 				bool cursoronbg = true;
 				for (int i = 0; i < MAX_WINDOW_NUM; i++) {
 					if (windows[i].active && cursor_in_rect(windows[i].x, windows[i].y, windows[i].width, windows[i].height + (windows[i].bordered ? WINTITLE_HEIGHT : 0))) {
 						cursoronbg = false;
-						if (i == 0) {shellcontext.idwindow_selected = 0; break;}
+						//if (i == 0) {shellcontext.idwindow_selected = 0; break;}
 						if (i == shellcontext.idwindow_selected) break;
 
 						shellcontext.idwindow_selected = 0;
@@ -258,7 +266,7 @@ Images:\n\
 					}
 				}
 				if (cursoronbg) { // If no window under cursor, select the background
-					shellcontext.idwindow_selected = -1;
+					shellcontext.idwindow_selected = DESKTOP;
 					full_redraw = true;
 				}
 			}
@@ -314,9 +322,11 @@ Images:\n\
 			shellcontext.cursoricon = CURSOR_ICON_ALLDIR;
 		}
 
-		if (frame % 32 == 0 && selwindow.active) {
+		if (frame % 32 == 0) {
 			shellcontext.cursoricon = CURSOR_ICON_ARROW;
-			if (draw_window(&selwindow, &shellcontext, true, false)) full_redraw = true;
+			if (shellcontext.idwindow_selected != DESKTOP && selwindow.active) {
+				if (draw_window(&selwindow, &shellcontext, true, false)) full_redraw = true;
+			}
 		}
 
 		if (full_redraw) {
@@ -333,33 +343,49 @@ Images:\n\
 			gfx_SetDrawBuffer();
 
 			gfx_FillScreen(COL_WALL);
-			//gfx_ScaledSprite_NoClip(bg_dr, 0, 0, 2, 1);
-			//gfx_Sprite_NoClip(bg_nut_l, 0, 0);
-			//gfx_Sprite_NoClip(bg_nut_r, 160, 0);
 			draw_wallpaper(shellcontext.config.wallpaper_appvar);
 
 			gfx_SetDrawBuffer();
 
-			//ui_box(COL_GRAY, 0, 240-28, 28, 28, false);
-			//ui_box(COL_GRAY, 28, 240-28, 320-28, 28, false);
-			//gfx_TransparentSprite(spr_hazelnut1, 2, 240-26);
+			int tbar_y = 240 - TASKBAR_HEIGHT - TASKBAR_MARGIN + shellcontext.taskbar_yoffset;
 
 			gfx_SetColor(COL_WHITE);
-			gfx_FillRectangle(TASKBAR_MARGIN, 240 - TASKBAR_HEIGHT - TASKBAR_MARGIN + shellcontext.taskbar_yoffset, 320 - TASKBAR_MARGIN * 2, TASKBAR_HEIGHT);
+			gfx_FillRectangle(TASKBAR_MARGIN, tbar_y, 320 - TASKBAR_MARGIN * 2, TASKBAR_HEIGHT);
 			gfx_SetColor(COL_GRAY);
-			gfx_VertLine(TASKBAR_HEIGHT + TASKBAR_MARGIN, 240 - TASKBAR_HEIGHT + 4 - TASKBAR_MARGIN + shellcontext.taskbar_yoffset, TASKBAR_HEIGHT - 8);
+			gfx_VertLine(TASKBAR_HEIGHT + TASKBAR_MARGIN, tbar_y + 4, TASKBAR_HEIGHT - 8);
 			//gfx_HorizLine(0, 239 - TASKBAR_HEIGHT, 320);
-			gfx_TransparentSprite(spr_startmenu, (TASKBAR_HEIGHT - spr_startmenu_width) / 2 + TASKBAR_MARGIN, (480 - TASKBAR_HEIGHT - spr_startmenu_height)/2 - TASKBAR_MARGIN + shellcontext.taskbar_yoffset);
+			gfx_TransparentSprite(spr_startmenu, (TASKBAR_HEIGHT - spr_startmenu_width) / 2 + TASKBAR_MARGIN, tbar_y + TASKBAR_HEIGHT/2 - spr_startmenu_height/2);
 
 			gfx_SetTextFGColor(COL_BLACK);
 			gfx_SetTextBGColor(COL_WHITE);
-			gfx_SetTextXY(286 - TASKBAR_MARGIN, 240 - TASKBAR_HEIGHT/2 - TASKBAR_MARGIN + shellcontext.taskbar_yoffset - 4);
+			gfx_SetTextXY(286 - TASKBAR_MARGIN, tbar_y + TASKBAR_HEIGHT/2 - 4);
 			{
 				uint8_t time[3];
 				boot_GetTime(&time[0], &time[1], &time[2]);
 				gfx_PrintUInt(time[2], 2);
 				gfx_PrintChar(':');
 				gfx_PrintUInt(time[1], 2);
+			}
+
+			{
+			int ic = 0;
+			for (int i = 0; i < MAX_WINDOW_NUM; i++) {
+				int o = get_winindex_by_pid(windows, i);
+				if (o != -1 && windows[o].icon) {
+					//gfx_SetColor(COL_GRAY);
+					int x = 32 + TASKBAR_MARGIN + ic * 20;
+					int y = tbar_y + TASKBAR_HEIGHT/2 - 8;
+					if (shellcontext.mousedown && !shellcontext.prev_mousedown && cursor_in_rect(x, y, windows[o].icon->width, windows[o].icon->height)) {
+						shellcontext.idwindow_selected = 0;
+						bring_to_front(windows, o);
+						full_redraw = true;
+						break;
+					}
+					//gfx_FillRectangle(x-1, y-1, 2+windows[o].icon->width, 2+windows[o].icon->height);
+					gfx_TransparentSprite(windows[o].icon, x, y);
+					ic++;
+				}
+			}
 			}
 
 			int redr = -1; // i forgot why i made this variable

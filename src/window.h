@@ -6,6 +6,7 @@
 #include "defines.h"
 #include <stdbool.h>
 #include <stdint.h>
+#include <graphx.h>
 
 #define PS_SETWINDOWDIM 1
 #define PS_ICON 2
@@ -40,28 +41,33 @@
 #define cursor_in_rect(x, y, w, h) (point_in_rect(shellcontext->cursorx, shellcontext->cursory, (x), (y), (w), (h)))
 
 #define blank_window(windows) (new_window(windows, "Untitled", 64, 64))
-#define new_ps_window(windows, thing) new_window(windows, "Untitled", 64, 64); win0.data = thing; draw_window(&win0, &shellcontext, false, false);
+#define new_ps_window(windows, thing) new_window(windows, "Untitled", 64, 64); win0.data = thing; win0.icon = ico_18; draw_window(&win0, &shellcontext, false, false);
 
 struct window_t {
 	bool active;
+	int pid; // This is to signify creation order
 	int x;
 	int y;
 	int width;
 	int height;
 	bool bordered;
 	bool fullscreen;
+	bool minimized;
 	int oldx;
 	int oldy;
 	int oldwidth;
 	int oldheight;
 	bool resizable;
 	const char *title;
+	gfx_sprite_t *icon;
 	uint8_t windowtype;
 	const uint8_t *data;
 	int dataoffset;
 };
 
 //int create_window_struct(char *title, int width, int height);
+int smallest_available_pid(struct window_t *windows);
+int get_winindex_by_pid(struct window_t *windows, int pid);
 int new_window(struct window_t *windows, const char *title, int width, int height);
 void bring_to_front(struct window_t *windows, int index);
 bool set_fullscreen_mode(struct window_t *window, bool fullscreen);

@@ -1,7 +1,5 @@
 #!/bin/sh
 
-mkdir -p input output
-
 echo -e "palettes:
   - name: bgpalette
     max-entries: 128
@@ -20,11 +18,9 @@ converts:
       - bgpalette
     converts:
       - background1
-    directory: '../output'
     prepend-palette-sizes: true
     name:" $2 "\n    header-string: NUTSHELLWALL
-    archived: true" > input/convimg.yaml
+    archived: true" > convimg.yaml
 
-cd input
 convimg
-cd ..
+rm convimg.yaml convimg.yaml.lst
