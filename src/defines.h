@@ -42,6 +42,7 @@ struct config_t {
 	int taskbar_height;
 	int taskbar_margin;
 	enum taskbar_behavior_t taskbar_behavior;
+	char wallpaper_appvar[9];
 };
 
 struct context_t {

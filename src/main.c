@@ -12,6 +12,7 @@
 #include "font.h"
 #include "ui.h"
 #include "window.h"
+#include "wallpaper.h"
 #include "pista/include/scripts.h"
 //#include "filesystem.h"
 
@@ -79,6 +80,10 @@ int main(void) {
 	shellcontext.cursoricon = 0;
 	shellcontext.taskbar_yoffset = 0;
 
+	strcpy(shellcontext.config.wallpaper_appvar, "CLOUDS");
+
+	load_wallpaper(shellcontext.config.wallpaper_appvar);
+
 	static struct window_t windows[MAX_WINDOW_NUM];
 
 	new_ps_window(windows, ps_script_welcome);
@@ -124,6 +129,31 @@ Images:\n\
 	float cyp = shellcontext.cursory;
 
 	//fs_printdbgtree();
+
+
+	// A bunch of debug stuff
+
+	gfx_SetDrawScreen();
+	gfx_FillScreen(COL_WHITE);
+	gfx_SetTextFGColor(COL_BLACK);
+	gfx_SetTextBGColor(COL_WHITE);
+	gfx_PrintStringXY("lcd_Palette", 0, 0);
+	for (int r = 0; r < 8; r++) {
+		for (int c = 0; c < 32; c++) {
+			gfx_SetColor(r * 32 + c);
+			gfx_FillRectangle(c * 10, r * 10 + 10, 10, 10);
+		}
+	}
+	gfx_PrintStringXY("Wallpaper appvar name: ", 0, 100);
+	gfx_PrintString(shellcontext.config.wallpaper_appvar);
+
+	while (kb_AnyKey());
+	while (!kb_AnyKey());
+
+
+
+
+
 
 	while (kb_AnyKey());
 	for(;;) {
@@ -303,9 +333,10 @@ Images:\n\
 			gfx_SetDrawBuffer();
 
 			gfx_FillScreen(COL_WALL);
-			gfx_ScaledSprite_NoClip(bg_dr, 0, 0, 2, 1);
+			//gfx_ScaledSprite_NoClip(bg_dr, 0, 0, 2, 1);
 			//gfx_Sprite_NoClip(bg_nut_l, 0, 0);
 			//gfx_Sprite_NoClip(bg_nut_r, 160, 0);
+			draw_wallpaper(shellcontext.config.wallpaper_appvar);
 
 			gfx_SetDrawBuffer();
 

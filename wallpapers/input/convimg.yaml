@@ -1,0 +1,25 @@
+palettes:
+  - name: bgpalette
+    max-entries: 128
+    images: automatic
+
+converts:
+  - name: background1
+    palette: bgpalette
+    palette-offset: 64
+    compress: zx7
+    width-and-height: false
+    images:
+      -  clouds.png 
+
+outputs:
+  - type: appvar
+    palettes:
+      - bgpalette
+    converts:
+      - background1
+    directory: '../output'
+    prepend-palette-sizes: true
+    name: CLOUDS 
+    header-string: NUTSHELLWALL
+    archived: true
