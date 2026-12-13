@@ -14,6 +14,7 @@
 #include "window.h"
 #include "wallpaper.h"
 #include "pista/include/scripts.h"
+#include "asm/hooks.h"
 //#include "filesystem.h"
 
 #define cursor_in_rect(x, y, w, h) (point_in_rect(shellcontext.cursorx, shellcontext.cursory, (x), (y), (w), (h)))
@@ -81,7 +82,7 @@ int main(void) {
 	shellcontext.cursoricon = 0;
 	shellcontext.taskbar_yoffset = 0;
 
-	strcpy(shellcontext.config.wallpaper_appvar, "DR1");
+	strcpy(shellcontext.config.wallpaper_appvar, "KURAPIKA");
 
 	load_wallpaper(shellcontext.config.wallpaper_appvar);
 
@@ -495,5 +496,8 @@ Images:\n\
 
 	gfx_End();
 	while (kb_AnyKey());
+
+	//asm_hook_install_getCSC();
+
 	return 0;
 }

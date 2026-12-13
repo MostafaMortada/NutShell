@@ -140,8 +140,8 @@ bool draw_window(struct window_t *window, struct context_t *shellcontext, bool s
 	int wh = window->height;
 	if (draw_contents) {
 		gfx_SetTextFGColor(COL_WHITE);
-		gfx_SetTextBGColor(255);
-		gfx_SetTextTransparentColor(255);
+		gfx_SetTextBGColor(COL_TRANS);
+		gfx_SetTextTransparentColor(COL_TRANS);
 
 		gfx_SetColor(COL_WHITE);
 		gfx_FillRectangle(wx, wy + yoff, ww, wh);
@@ -237,6 +237,10 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 
 	int mainsection = 0;
 
+	gfx_SetTextFGColor(COL_BLACK);
+	gfx_SetTextBGColor(COL_TRANS);
+	gfx_SetTextTransparentColor(COL_TRANS);
+
 	int i = window->dataoffset;
 	gfx_SetClipRegion(0, 0, 320, 240);
 	for (;;) {
@@ -245,6 +249,7 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 		} else {
 			gfx_SetTextXY(wx + bbx + cx, wy + bby + cy);
 			gfx_SetClipRegion(wx + bbx, wy + bby, wx + bbx + bbw, wy + bby + bbh);
+			gfx_SetTextFGColor(draw_contents ? COL_BLACK : COL_TRANS);
 			switch (window->data[i]) {
 				case PS_SECTION:
 					window->dataoffset = i;
@@ -264,7 +269,7 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 							window->bordered = window->data[i+2] != PS_FALSE;
 							break;
 						case PS_FULLSCREEN:
-							window->fullscreen = window->data[i+2] != PS_FALSE;
+							set_fullscreen_mode(window, window->data[i+2] != PS_FALSE);
 							break;
 						case PS_RESIZABLE:
 							window->resizable = window->data[i+2] != PS_FALSE;
@@ -280,7 +285,7 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 				}
 				case PS_CENTERWINDOW:
 					window->x = (GFX_LCD_WIDTH - window->width) / 2;
-					window->y = (GFX_LCD_HEIGHT - 28 - WINTITLE_HEIGHT - window->height) / 2;
+					window->y = (GFX_LCD_HEIGHT - TASKBAR_HEIGHT - TASKBAR_MARGIN - WINTITLE_HEIGHT - window->height) / 2;
 					break;
 				case PS_ICON:
 					i++;
@@ -295,6 +300,7 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 					break;
 				case PS_DRAWBUTTON:
 					gfx_SetColor(COL_GRAY);
+					if (draw_contents)
 					gfx_Rectangle(gfx_GetTextX(), gfx_GetTextY(), window->data[i + 1] + window->data[i + 2] * 256, window->data[i + 3]);
 					i += 3;
 					break;
