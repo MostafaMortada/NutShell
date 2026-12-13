@@ -12,6 +12,12 @@
 
 #define U8(str) ((const uint8_t *)(str))
 
+#define cursor_in_rect(x, y, w, h) (point_in_rect(shellcontext->cursorx, shellcontext->cursory, (x), (y), (w), (h)))
+
+#define selwindow (windows[shellcontext->idwindow_selected])
+#define win0 (windows[0])
+#define DESKTOP -1
+
 //#define WINTITLE_HEIGHT 17
 #define WINTITLE_HEIGHT spr_titlebar_middle_height
 #define TASKBAR_HEIGHT 28
@@ -64,5 +70,11 @@ struct filename_t {
 	char name[9];
 	uint8_t type;
 };
+
+
+extern struct filename_t namelist_prgm[256];
+extern uint8_t namelistsize_prgm;
+extern struct filename_t namelist_appvar[256];
+extern uint8_t namelistsize_appvar;
 
 #endif

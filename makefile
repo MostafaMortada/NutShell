@@ -10,6 +10,7 @@ CXXFLAGS = -Wall -Wextra -Oz
 LTO = YES
 PREFER_OS_LIBC = YES
 MAKE_GFX = cd $(GFXDIR) && $(CONVIMG)
+EXTRA_CLEAN = rm -f src/gfx/*.c src/gfx/*.h
 
 include $(shell cedev-config --makefile)
 

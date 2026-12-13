@@ -38,8 +38,6 @@
 #define PS_NO 0
 #define PS_YES 1
 
-#define cursor_in_rect(x, y, w, h) (point_in_rect(shellcontext->cursorx, shellcontext->cursory, (x), (y), (w), (h)))
-
 #define blank_window(windows) (new_window(windows, "Untitled", 64, 64))
 #define new_ps_window(windows, thing) new_window(windows, "Untitled", 64, 64); win0.data = thing; win0.icon = ico_18; draw_window(&win0, &shellcontext, false, false);
 
