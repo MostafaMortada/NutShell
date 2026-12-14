@@ -423,5 +423,6 @@ int exec_fileman(struct window_t *window, struct context_t *shellcontext, bool s
 }
 
 // NOTE: VOBLIT!!! Please put the VBS interpreter in this function when you're done with it:
-//int exec_vbscript(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents) {
+// int exec_vbscript(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents) {
 // For now the return value is just: lsb is set to initiate full screen redraw
+// Reference the other exec_* functions for reference on how they do their thing

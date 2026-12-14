@@ -70,7 +70,9 @@ int new_window(struct window_t *windows, const char *title, uint8_t type, int wi
 void bring_to_front(struct window_t *windows, int index);
 bool set_fullscreen_mode(struct window_t *window, bool fullscreen);
 bool draw_window(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents);
+
 int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents);
 int exec_fileman(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents);
+// int exec_vbscript(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents);
 
 #endif
