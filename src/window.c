@@ -2,29 +2,30 @@
 
 #include "window.h"
 #include "defines.h"
+#include <string.h>
 #include <graphx.h>
 #include <keypadc.h>
 #include <fileioc.h>
 #include "ui.h"
 
-const gfx_sprite_t *icons[] = {
+static const gfx_sprite_t * const icons[] = {
 	NULL,
-	ico_1,
-	ico_2,
-	ico_3,
-	ico_4,
-	ico_5,
-	ico_6,
-	ico_7,
-	ico_8,
-	ico_9,
-	ico_10,
-	ico_11,
-	ico_12,
-	ico_13,
-	ico_14,
-	ico_15,
-	ico_16
+	ico_info,
+	ico_warn,
+	ico_folder,
+	ico_file,
+	ico_file_basic,
+	ico_file_c,
+	ico_file_bin,
+	ico_file_icebin,
+	ico_file_icesrc,
+	ico_file_vbs,
+	ico_file_py,
+	ico_file_mid,
+	ico_file_zip,
+//	ico_14,
+//	ico_15,
+//	ico_16
 };
 
 /*int create_window_struct(char *title, int width, int height) {
@@ -67,7 +68,7 @@ int get_winindex_by_pid(struct window_t *windows, int pid) {
 	return -1;
 }
 
-int new_window(struct window_t *windows, const char *title, int width, int height) {
+int new_window(struct window_t *windows, const char *title, uint8_t type, int width, int height) {
 	int index = MAX_WINDOW_NUM - 1;
 	for (int i = 0; i < MAX_WINDOW_NUM; i++) {
 		if (!windows[i].active) {
@@ -77,15 +78,19 @@ int new_window(struct window_t *windows, const char *title, int width, int heigh
 			window->pid = smallest_available_pid(windows);
 			window->title = title;
 			window->x = (GFX_LCD_WIDTH - width) / 2;
-			window->y = (GFX_LCD_HEIGHT - 28 - WINTITLE_HEIGHT - height) / 2;
+			window->y = (GFX_LCD_HEIGHT - TASKBAR_HEIGHT - TASKBAR_MARGIN - WINTITLE_HEIGHT - height) / 2;
 			window->width = width;
 			window->height = height;
-			window->data = U8("Blank window");
+			window->data = NULL;
 			window->dataoffset = 0;
 			window->bordered = true;
 			window->minimized = false;
 			window->fullscreen = false;
 			window->resizable = true;
+			window->type = type;
+			window->icon = NULL;
+			if (type == 1) window->icon = ico_pistachio;
+			if (type == 2) window->icon = ico_fileman;
 			index = i;
 			break;
 		}
@@ -107,6 +112,7 @@ void bring_to_front(struct window_t *windows, int index) {
 
 bool set_fullscreen_mode(struct window_t *window, bool fullscreen) {
 	if (window == NULL) return false;
+	if (!window->active) return false;
 	if (fullscreen) {
 		if (window->fullscreen) return false;
 		window->oldx      = window->x;
@@ -128,9 +134,10 @@ bool set_fullscreen_mode(struct window_t *window, bool fullscreen) {
 	return true;
 }
 
-bool draw_window(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents/*, struct filename_t *files, int file_count*/) {
-	bool full_redraw = false;
+bool draw_window(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents) {
+	//bool full_redraw = false;
 	if (window == NULL) return false;
+	if (!window->active) return false;
 	gfx_SetClipRegion(0, 0, 320, 240);
 	gfx_SetTextConfig(gfx_text_clip);
 	int yoff = window->bordered ? WINTITLE_HEIGHT : 0;
@@ -203,15 +210,27 @@ bool draw_window(struct window_t *window, struct context_t *shellcontext, bool s
 	gfx_SetTextFGColor(COL_BLACK);
 	//if (!draw_contents && !selected) return false;
 
-	int outflag = exec_pistascript(window, shellcontext, selected, draw_contents);
-	if (outflag & 1<<0) {
-		return true;
+	//if (window->data == NULL) return false;
+
+	int outflag = 0;
+	switch (window->type) {
+		case 1:
+			outflag = exec_pistascript(window, shellcontext, selected, draw_contents);
+			break;
+		case 2:
+			outflag = exec_fileman(window, shellcontext, selected, draw_contents);
+			break;
+		default:
+			break;
 	}
+	if (outflag & 1<<0) return true;
 
 	return false;
 }
 
 int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents) {
+	if (window->data == NULL) return 0;
+
 	int outflag = 0;
 
 	int yoff = window->bordered ? WINTITLE_HEIGHT : 0;
@@ -229,13 +248,13 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 	int cx = 0;
 	int cy = 0;
 
-	if (!window->data) return 1;
+//	if (!window->data) return 1;
 
 	bool text_bold = false;
 	bool text_ital = false;
 	bool text_uline = false;
 
-	int mainsection = 0;
+	//int mainsection = 0;
 
 	gfx_SetTextFGColor(COL_BLACK);
 	gfx_SetTextBGColor(COL_TRANS);
@@ -262,6 +281,7 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 					break;
 				case PS_SETWINDOWTITLE:
 					window->title = (char*)(window->data + i + 1);
+					i += strlen(window->title) + 1;
 					break;
 				case PS_SETWINDOWOPTION: {
 					switch (window->data[i+1]) {
@@ -310,7 +330,7 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 					int bw = window->data[i + 4] + window->data[i + 5] * 256;
 					int bh = window->data[i + 6];
 					i += 6;
-					if (cursor_in_rect(bx, by, bw, bh) && shellcontext->mousedown && !shellcontext->prev_mousedown_slowtimer) break;
+					if (selected && cursor_in_rect(bx, by, bw, bh) && shellcontext->mousedown && !shellcontext->prev_mousedown_slowtimer) break;
 					do {
 						i++;
 					} while (window->data[i] != PS_ENDBUTTON);
@@ -360,3 +380,48 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 
 	return outflag;
 }
+
+int exec_fileman(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents) {
+	int outflag = 0;
+
+	int yoff = window->bordered ? WINTITLE_HEIGHT : 0;
+	int wx = window->x;
+	int wy = window->y + yoff;
+	int ww = window->width;
+	int wh = window->height;
+
+	gfx_SetTextFGColor(COL_BLACK);
+	gfx_SetTextBGColor(COL_TRANS);
+	gfx_SetTextTransparentColor(COL_TRANS);
+
+	if (draw_contents) {
+		gfx_SetColor(COL_GRAY);
+		gfx_PrintStringXY("Programs", wx + 8, wy+20);
+		gfx_PrintStringXY("AppVars", wx + 8, wy+35);
+
+		struct filename_t *files = namelist_appvar;
+		uint8_t file_count = namelistsize_appvar;
+
+//		ui_box(COL_GRAY, cx, cy, ww - cx + wx - 6, wh - cy + wy - 6, true);
+		int cx = 64;
+		int cy = 20;
+		for (int j = 0; j < file_count; j++) {
+			gfx_TransparentSprite(ico_file, wx + cx, wy + cy);
+			gfx_PrintStringXY(files[j].name, wx + cx + 20, wy + cy + 4);
+			cx += 80;
+			if (cx + 80 > ww) {
+				cx = 64;
+				cy += 20;
+			}
+			if (cy + 30 > wh) {
+				break;
+			}
+		}
+	}
+
+	return outflag;
+}
+
+// NOTE: VOBLIT!!! Please put the VBS interpreter in this function when you're done with it:
+//int exec_vbscript(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents) {
+// For now the return value is just: lsb is set to initiate full screen redraw

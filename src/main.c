@@ -110,14 +110,15 @@ int main(void) {
 	shellcontext.cursoricon = 0;
 	shellcontext.taskbar_yoffset = 0;
 
-	strcpy(shellcontext.config.wallpaper_appvar, "KURAPIKA");
+	strcpy(shellcontext.config.wallpaper_appvar, "SPAMTON1");
 
 	load_wallpaper(shellcontext.config.wallpaper_appvar);
 
 	static struct window_t windows[MAX_WINDOW_NUM];
 
-	new_ps_window(windows, ps_script_welcome);
-	new_ps_window(windows, ps_script_welcome);
+	new_ps_window(windows, &shellcontext, ps_script_welcome);
+	new_ps_window(windows, &shellcontext, ps_script_welcome);
+	new_window(windows, "File Manager", 2, 240, 100);
 
 	/*new_window(windows, "Various tests", 256, 150);
 	win0.data = U8(

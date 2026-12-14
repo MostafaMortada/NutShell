@@ -1,8 +1,19 @@
 # NutShell
 
-Window-based TI-84 Plus CE shell
+This is NutShell, a window-based shell for the TI-84 Plus CE calculator!
 
-Will add more details later, this readme is very rushed
+## Installation
+
+Transfer `NUTSHELL.8xp` and the appvar(s) named like `NutShel.n.8xv` to your calculator, then run `prgmNUTSHELL`. NutShell is now installed in the `[Apps]` menu!
+
+## Controls
+
+|     Key     |        Action         |
+| ----------- | --------------------- |
+| Arrow keys  | Move mouse cursor
+| 2nd / enter | Click mouse cursor
+| clear       | Close selected window
+| graph       | Quit shell
 
 ## Building
 

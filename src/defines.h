@@ -5,7 +5,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
-
+#include "ui.h"
 #include "gfx/gfx.h"
 //#include "gfx/icons.h"
 //#include "gfx/wallpapers.h"
@@ -14,23 +14,24 @@
 
 #define cursor_in_rect(x, y, w, h) (point_in_rect(shellcontext->cursorx, shellcontext->cursory, (x), (y), (w), (h)))
 
+// TODO: Replace all instances of selwindow with win0 because they are almost identical and it's redundant to have them both
 #define selwindow (windows[shellcontext->idwindow_selected])
 #define win0 (windows[0])
-#define DESKTOP -1
+#define DESKTOP -1 // This is to be used by shellcontext->idwindow_selected, to signify whether the desktop is selected. may have to change that later.
 
-//#define WINTITLE_HEIGHT 17
 #define WINTITLE_HEIGHT spr_titlebar_middle_height
 #define TASKBAR_HEIGHT 28
 #define TASKBAR_MARGIN 6
 #define MAX_WINDOW_NUM 32
-#define GLYPH_WIDTH 6
+#define GLYPH_WIDTH 6 // Currently unused since the font is proportional
 
+// Indices into the palette
 #define COL_TRANS 0
 #define COL_BLACK 1
 #define COL_WHITE 2
 #define COL_GRAY 3
 #define COL_SELECT 4
-#define COL_WALL 10
+#define COL_WALL 10 // Background
 
 enum cursor_icon_t {
 	CURSOR_ICON_ARROW = 0,
@@ -48,8 +49,8 @@ enum taskbar_behavior_t {
 struct config_t {
 	int taskbar_height;
 	int taskbar_margin;
-	enum taskbar_behavior_t taskbar_behavior;
-	char wallpaper_appvar[9];
+	enum taskbar_behavior_t taskbar_behavior; // TODO: make this actually do something
+	char wallpaper_appvar[9]; // Appvar name
 };
 
 struct context_t {
@@ -59,8 +60,8 @@ struct context_t {
 	bool prev_mousedown;
 	bool prev_mousedown_slowtimer; // This exists because the selected window is only processed every set number of frames rather than every frame
 	float cursorvx; // Velocity
-	float cursorvy; // "
-	int idwindow_selected; // index into window array (-1 if the desktop is selected)
+	float cursorvy; // ^
+	int idwindow_selected; // index into window array (-1 if the desktop is selected) NOTE: see the defines above
 	enum cursor_icon_t cursoricon;
 	int taskbar_yoffset;
 	struct config_t config;
@@ -71,7 +72,7 @@ struct filename_t {
 	uint8_t type;
 };
 
-
+// Global filename arrays
 extern struct filename_t namelist_prgm[256];
 extern uint8_t namelistsize_prgm;
 extern struct filename_t namelist_appvar[256];

@@ -151,7 +151,7 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 			if (cursor_in_rect(TASKBAR_MARGIN, 240 - TASKBAR_HEIGHT - TASKBAR_MARGIN + shellcontext->taskbar_yoffset, 320 - TASKBAR_MARGIN * 2, TASKBAR_HEIGHT)) {
 
 			if (boundbox_start) {
-				shellcontext->idwindow_selected = new_ps_window(windows, ps_script_start);
+				shellcontext->idwindow_selected = new_ps_window(windows, shellcontext, ps_script_start);
 				full_redraw = true;
 			}
 
@@ -249,7 +249,7 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 		if (frame % 32 == 0) {
 			shellcontext->cursoricon = CURSOR_ICON_ARROW;
 			if (shellcontext->idwindow_selected != DESKTOP && selwindow.active) {
-				if (draw_window(&selwindow, &shellcontext, true, false)) full_redraw = true;
+				if (draw_window(&selwindow, shellcontext, true, false)) full_redraw = true;
 			}
 		}
 
@@ -274,7 +274,7 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 
 			int redr = -1; // i forgot why i made this variable
 			for (int i = MAX_WINDOW_NUM - 1; i >= 0; i--) {
-				if (windows[i].active && !windows[i].minimized) redr = draw_window(&windows[i], &shellcontext, i == shellcontext->idwindow_selected, true) ? i : redr;
+				if (windows[i].active && !windows[i].minimized) redr = draw_window(&windows[i], shellcontext, i == shellcontext->idwindow_selected, true) ? i : redr;
 			}
 
 			int tbar_y = 240 - TASKBAR_HEIGHT - TASKBAR_MARGIN + shellcontext->taskbar_yoffset;
