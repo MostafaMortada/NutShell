@@ -2,10 +2,12 @@
 
 #include "window.h"
 #include "defines.h"
+#include "asm/asm_utils.h"
 #include <string.h>
 #include <graphx.h>
 #include <keypadc.h>
 #include <fileioc.h>
+#include <ti/vars.h>
 #include "ui.h"
 
 static const gfx_sprite_t * const icons[] = {
@@ -383,6 +385,7 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 
 int exec_fileman(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents) {
 	int outflag = 0;
+	// Use window->dataoffset to specify where in the window you are. Yeah kinda shit use but eh I'll change the naming later
 
 	int yoff = window->bordered ? WINTITLE_HEIGHT : 0;
 	int wx = window->x;
@@ -394,27 +397,101 @@ int exec_fileman(struct window_t *window, struct context_t *shellcontext, bool s
 	gfx_SetTextBGColor(COL_TRANS);
 	gfx_SetTextTransparentColor(COL_TRANS);
 
+	struct filename_t *files = NULL;
+	uint8_t file_count = 0;
+	switch (window->dataoffset) {
+		case 1:
+			files = namelist_prgm;
+			file_count = namelistsize_prgm;
+			break;
+		case 2:
+			files = namelist_appvar;
+			file_count = namelistsize_appvar;
+			break;
+	}
+
+	if (selected) {
+		bool button_prgm = cursor_in_rect(wx+1, wy, 60, 12);
+		bool button_appvar = cursor_in_rect(wx+1, wy+12, 60, 12);
+		if (button_prgm || button_appvar) shellcontext->cursoricon = CURSOR_ICON_FINGER;
+		if (shellcontext->mousedown && !shellcontext->prev_mousedown_slowtimer) {
+			outflag = outflag | 1<<0;
+			if (button_prgm) window->dataoffset = 1;
+			if (button_appvar) window->dataoffset = 2;
+		}
+
+		// Yes, this code draws graphics whether or not draw_contents is set
+		uint8_t buf = gfx_GetDraw();
+		gfx_SetDrawScreen();
+		if (file_count != 0 && files) {
+			int cx = 70;
+			int cy = 20;
+			for (int j = 0; j < file_count; j++) {
+				if (cursor_in_rect(wx + cx - 2, wy + cy - 2, 80, 20)) {
+					gfx_SetColor(COL_GRAY);
+					gfx_Rectangle(wx + cx - 2, wy + cy - 2, 80, 20);
+					//gfx_BlitRectangle(gfx_buffer, wx + cx - 2, wy + cy - 2, 80, 20);
+					if (shellcontext->mousedown && !shellcontext->prev_mousedown_slowtimer) {
+						switch (files[j].type) {
+							case OS_TYPE_PROT_PRGM:
+							case OS_TYPE_PRGM: {
+								/* TODO: Uncomment this when the CE toolchain adds callback support for apps
+								   I guess for now you can't run programs :c */
+#if 0
+								static const char msg[] = "Hey!";
+								gfx_End();
+								os_RunPrgm(files[j].name, (void*)msg, sizeof msg, runshell);
+#endif
+								break;
+							}
+							default:
+								break;
+						}
+					}
+				} else {
+					gfx_SetColor(COL_WHITE);
+					gfx_Rectangle(wx + cx - 2, wy + cy - 2, 80, 20);
+				}
+
+				cx += 80;
+				if (cx + 80 > ww) {
+					cx = 70;
+					cy += 20;
+				}
+				if (cy + 20 > wh) {
+					break;
+				}
+
+			}
+		}
+		gfx_SetDraw(buf);
+	}
+
 	if (draw_contents) {
 		gfx_SetColor(COL_GRAY);
-		gfx_PrintStringXY("Programs", wx + 8, wy+20);
-		gfx_PrintStringXY("AppVars", wx + 8, wy+35);
+		gfx_VertLine(wx+62, wy, wh-2);
+		gfx_PrintStringXY("Programs", wx + 4, wy+2);
+		gfx_HorizLine(wx+2, wy+12, 60);
+		gfx_PrintStringXY("AppVars", wx + 4, wy+15);
+		gfx_HorizLine(wx+2, wy+25, 60);
 
-		struct filename_t *files = namelist_appvar;
-		uint8_t file_count = namelistsize_appvar;
 
 //		ui_box(COL_GRAY, cx, cy, ww - cx + wx - 6, wh - cy + wy - 6, true);
-		int cx = 64;
-		int cy = 20;
-		for (int j = 0; j < file_count; j++) {
-			gfx_TransparentSprite(ico_file, wx + cx, wy + cy);
-			gfx_PrintStringXY(files[j].name, wx + cx + 20, wy + cy + 4);
-			cx += 80;
-			if (cx + 80 > ww) {
-				cx = 64;
-				cy += 20;
-			}
-			if (cy + 30 > wh) {
-				break;
+		if (file_count != 0 && files) {
+			int cx = 70;
+			int cy = 20;
+			for (int j = 0; j < file_count; j++) {
+				gfx_TransparentSprite(ico_file, wx + cx, wy + cy);
+				gfx_PrintStringXY(files[j].name, wx + cx + 20, wy + cy + 4);
+				cx += 80;
+				if (cx + 80 > ww) {
+					cx = 70;
+					cy += 20;
+				}
+				if (cy + 20 > wh) {
+					break;
+				}
+
 			}
 		}
 	}

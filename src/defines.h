@@ -7,8 +7,6 @@
 #include <stdint.h>
 #include "ui.h"
 #include "gfx/gfx.h"
-//#include "gfx/icons.h"
-//#include "gfx/wallpapers.h"
 
 #define U8(str) ((const uint8_t *)(str))
 
@@ -21,7 +19,7 @@
 
 #define WINTITLE_HEIGHT spr_titlebar_middle_height
 #define TASKBAR_HEIGHT 28
-#define TASKBAR_MARGIN 6
+#define TASKBAR_MARGIN 8
 #define MAX_WINDOW_NUM 32
 #define GLYPH_WIDTH 6 // Currently unused since the font is proportional
 
@@ -79,5 +77,7 @@ extern struct filename_t namelist_prgm[256];
 extern uint8_t namelistsize_prgm;
 extern struct filename_t namelist_appvar[256];
 extern uint8_t namelistsize_appvar;
+
+int runshell(void *data, int retval);
 
 #endif

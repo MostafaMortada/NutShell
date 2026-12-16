@@ -23,12 +23,7 @@ uint8_t namelistsize_prgm = 0;
 struct filename_t namelist_appvar[256];
 uint8_t namelistsize_appvar = 0;
 
-int main(void) {
-	//if (0 == NtShIcon_init()) return 1;
-	//if (0 == NtShBgs1_init()) return 1;
-
-	//static struct filename_t namelist_prgm[256];
-	//uint8_t namelistsize_prgm = 0;
+int runshell(void *data, int retval) {
 
 	{
 		for (int i = 0; i < 256; i++) {
@@ -155,6 +150,12 @@ Images:\n\
 	while (kb_AnyKey());
 
 	//asm_hook_install_getCSC();
+
+	return 0;
+}
+
+int main(void) {
+	runshell(NULL, 0);
 
 	return 0;
 }

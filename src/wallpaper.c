@@ -31,35 +31,19 @@ void draw_wallpaper(char *varname) {
 
 void select_wallpaper(struct context_t *shellcontext) {
 	struct filename_t namelist_wall[24];
-	//char *namelist_wall[30];
 	uint8_t namelistsize_wall = 0;
 
+	// Find all wallpaper appvars
 	{
-		for (int i = 0; i < 24; i++) {
-			strcpy(namelist_wall[i].name, "\0\0\0\0\0\0\0\0\0");
-//			strcpy(namelist_wall[i], "\0\0\0\0\0\0\0\0\0");
-//			namelist_wall[i] = NULL;
-			namelist_wall[i].type = 0;
-		}
-
-		{
-			void *search_pos = NULL;
-
-			for (;;) {
-//				uint8_t type;
-				//const char *name = ti_DetectAny(&search_pos, "", &type);
-				const char *name = ti_Detect(&search_pos, "NUTSHELLWALL");
-
-				if (name == NULL) {break;}
-				if (namelistsize_wall >= 30) break;
-
-				if (name[0] < 'A') {continue;}
-
-				strcpy(namelist_wall[namelistsize_wall].name, name);
-//				namelist_wall[namelistsize_wall] = name;
-				namelist_wall[namelistsize_wall].type = 0; // unused
-				namelistsize_wall++;
-			}
+		void *search_pos = NULL;
+		for (;;) {
+			const char *name = ti_Detect(&search_pos, "NUTSHELLWALL");
+			if (name == NULL) {break;}
+			if (namelistsize_wall >= 30) break;
+			if (name[0] < 'A') {continue;}
+			strcpy(namelist_wall[namelistsize_wall].name, name);
+			namelist_wall[namelistsize_wall].type = 0; // unused field, but best to set it because why not
+			namelistsize_wall++;
 		}
 	}
 
