@@ -10,6 +10,8 @@ More detailed description coming soon
 
 ## Installation
 
+*Note, binaries aren't included in the repo so ya gonna have to build it yourself :p ~ See the 'Building' section for instructions*
+
 Transfer `NutShell-Installer/bin/NUTSHELL.8xp` and the appvar(s) named like `bin/NutShel.n.8xv` to your calculator, then run `prgmNUTSHELL`. NutShell is now installed in the `[Apps]` menu!
 
 ## Controls
