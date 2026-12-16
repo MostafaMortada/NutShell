@@ -40,14 +40,18 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 	gfx_SetDrawScreen();
 	gfx_FillScreen(COL_WHITE);
 	gfx_SetTextFGColor(COL_BLACK);
-	gfx_SetTextBGColor(COL_WHITE);
+	gfx_SetTextBGColor(COL_TRANS);
 	gfx_PrintStringXY("lcd_Palette", 10, 10);
 	for (int r = 0; r < 8; r++) {
 		for (int c = 0; c < 32; c++) {
 			gfx_SetColor(r * 32 + c);
 			gfx_FillRectangle(c * 10, r * 10 + 30, 10, 10);
+			gfx_SetTextFGColor(255 - r * 32 - c);
+			gfx_SetTextXY(c * 10, r * 10 + 30);
+			gfx_PrintChar(r * 32 + c);
 		}
 	}
+	gfx_SetTextFGColor(COL_BLACK);
 	gfx_PrintStringXY("Wallpaper appvar name: ", 0, 120);
 	gfx_PrintString(shellcontext->config.wallpaper_appvar);
 
@@ -62,6 +66,10 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 				selwindow.active = false;
 				full_redraw = true;
 				shellcontext->idwindow_selected = DESKTOP;
+			}
+			if (kb_IsDown(kb_KeyWindow)) {
+				select_wallpaper(shellcontext);
+				full_redraw = true;
 			}
 		}
 

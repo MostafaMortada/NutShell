@@ -8,12 +8,21 @@ Transfer `NUTSHELL.8xp` and the appvar(s) named like `NutShel.n.8xv` to your cal
 
 ## Controls
 
+A lot of these keybinds are temporary and may change later.
+
 |     Key     |        Action         |
 | ----------- | --------------------- |
 | Arrow keys  | Move mouse cursor
 | 2nd / enter | Click mouse cursor
 | clear       | Close selected window
+| window      | Wallpaper selection menu
 | graph       | Quit shell
+
+## Wallpapers
+
+In the base directory of the repo, there are two utilities (run them from the base directory):
+* `convertwallpaper.sh dir/to/image.png VARNAME` : This converts a single wallpaper, it takes the image you give it and generates the wallpaper appvar with the name specified and outputs into the directory `wallpapers/converted_appvars/`. MAKE SURE THE IMAGE IS AT A RESOLUTION OF 320x240.
+* `convertallwallpapers.lua` : This is a Lua script that converts all wallpapers in the respective directory.
 
 ## Building
 

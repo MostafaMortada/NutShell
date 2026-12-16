@@ -110,7 +110,7 @@ int main(void) {
 	shellcontext.cursoricon = 0;
 	shellcontext.taskbar_yoffset = 0;
 
-	strcpy(shellcontext.config.wallpaper_appvar, "SPAMTON1");
+	strcpy(shellcontext.config.wallpaper_appvar, "KURAP2KA");
 
 	load_wallpaper(shellcontext.config.wallpaper_appvar);
 

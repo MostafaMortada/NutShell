@@ -33,6 +33,8 @@
 #define COL_SELECT 4
 #define COL_WALL 10 // Background
 
+#define GLYPH_ARROW_RIGHT 165
+
 enum cursor_icon_t {
 	CURSOR_ICON_ARROW = 0,
 	CURSOR_ICON_FINGER,

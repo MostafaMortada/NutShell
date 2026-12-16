@@ -1,3 +1,5 @@
+#!/usr/bin/lua
+
 -- This script compiles all PistaScript files in `src/pista/`.
 
 function split(inputstr, sep) -- thanks stackoverflow

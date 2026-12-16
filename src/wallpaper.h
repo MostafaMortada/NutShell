@@ -4,6 +4,7 @@
 #define WALLPAPER_H
 
 #include "stdint.h"
+#include "defines.h"
 
 struct wallpapervar_t {
 	char header[12];
@@ -14,5 +15,6 @@ struct wallpapervar_t {
 
 void load_wallpaper(char *varname);
 void draw_wallpaper(char *varname);
+void select_wallpaper(struct context_t *shellcontext);
 
 #endif

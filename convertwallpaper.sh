@@ -19,6 +19,7 @@ converts:
     converts:
       - background1
     prepend-palette-sizes: true
+    directory: wallpapers/converted_appvars/
     name:" $2 "\n    header-string: NUTSHELLWALL
     archived: true" > convimg.yaml
 
