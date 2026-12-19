@@ -11,15 +11,16 @@
 #define U8(str) ((const uint8_t *)(str))
 
 #define cursor_in_rect(x, y, w, h) (point_in_rect(shellcontext->cursorx, shellcontext->cursory, (x), (y), (w), (h)))
+#define print_centered(message, y) gfx_PrintStringXY(message, (GFX_LCD_WIDTH - gfx_GetStringWidth(message)) / 2, y)
 
 // TODO: Replace all instances of selwindow with win0 because they are almost identical and it's redundant to have them both
 #define selwindow (windows[shellcontext->idwindow_selected])
 #define win0 (windows[0])
 #define DESKTOP -1 // This is to be used by shellcontext->idwindow_selected, to signify whether the desktop is selected. may have to change that later.
 
-#define WINTITLE_HEIGHT spr_titlebar_middle_height
-#define TASKBAR_HEIGHT 28
-#define TASKBAR_MARGIN 0//8
+#define WINTITLE_HEIGHT spr_titlebar_middle_height // Titlebar height
+#define TASKBAR_HEIGHT 28 // TODO: Change this to shellcontext->config.taskbar_height
+#define TASKBAR_MARGIN 0  // TODO: Change this to shellcontext->config.taskbar_margin
 #define MAX_WINDOW_NUM 32
 #define GLYPH_WIDTH 6 // Currently unused since the font is proportional
 
@@ -29,9 +30,9 @@
 #define COL_WHITE 2
 #define COL_GRAY 3
 #define COL_SELECT 4
-#define COL_WALL 10 // Background
+#define COL_WALL 10 // Background color (in case wallpaper wasn't able to be drawn)
 
-#define GLYPH_ARROW_RIGHT 165
+#define GLYPH_ARROW_RIGHT 165 // ->
 
 enum cursor_icon_t {
 	CURSOR_ICON_ARROW = 0,
@@ -59,7 +60,7 @@ struct context_t {
 	bool mousedown;
 	bool prev_mousedown;
 	bool prev_mousedown_slowtimer; // This exists because the selected window is only processed every set number of frames rather than every frame
-	float cursorvx; // Velocity
+	float cursorvx; // Velocity (~No shit~)
 	float cursorvy; // ^
 	int idwindow_selected; // index into window array (-1 if the desktop is selected) NOTE: see the defines above
 	enum cursor_icon_t cursoricon;
@@ -69,7 +70,7 @@ struct context_t {
 
 struct filename_t {
 	char name[9];
-	uint8_t type;
+	uint8_t type; // Standard TI-OS file type IDs from ti/vars.h
 };
 
 // Global filename arrays
@@ -78,6 +79,7 @@ extern uint8_t namelistsize_prgm;
 extern struct filename_t namelist_appvar[256];
 extern uint8_t namelistsize_appvar;
 
+// This function is a replacement for `main`, to be callable from anywhere, `main` is basically a wrapper for this function
 int runshell(void *data, int retval);
 
 #endif

@@ -39,7 +39,7 @@ void select_wallpaper(struct context_t *shellcontext) {
 		for (;;) {
 			const char *name = ti_Detect(&search_pos, "NUTSHELLWALL");
 			if (name == NULL) {break;}
-			if (namelistsize_wall >= 30) break;
+			if (namelistsize_wall >= sizeof(namelist_wall)) break;
 			if (name[0] < 'A') {continue;}
 			strcpy(namelist_wall[namelistsize_wall].name, name);
 			namelist_wall[namelistsize_wall].type = 0; // unused field, but best to set it because why not
@@ -50,6 +50,19 @@ void select_wallpaper(struct context_t *shellcontext) {
 	gfx_SetDrawBuffer();
 	gfx_SetTextFGColor(COL_BLACK);
 	gfx_SetTextBGColor(COL_WHITE);
+
+	if (namelistsize_wall == 0) {
+		gfx_FillScreen(COL_BLACK);
+		gfx_SetTextFGColor(COL_WHITE);
+		gfx_SetTextBGColor(COL_BLACK);
+		print_centered("No wallpapers were found!", GFX_LCD_HEIGHT/2 - 10);
+		print_centered("Press any key to go back.", GFX_LCD_HEIGHT/2 + 2);
+		gfx_SwapDraw();
+		while (kb_AnyKey());
+		while (!kb_AnyKey());
+		while (kb_AnyKey());
+		return;
+	}
 
 	int opt = -1;
 	for (;;) {

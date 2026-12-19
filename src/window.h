@@ -9,6 +9,8 @@
 #include <graphx.h>
 #include "pistadefines.h"
 
+#define WINDOW_TITLE_STR_SIZE 32
+
 #define blank_window(windows) (new_window(windows, "Untitled", 0, 64, 64))
 #define new_ps_window(windows, shellcont, thing) new_window(windows, "Untitled", 1, 64, 64); win0.data = thing; draw_window(&win0, shellcont, false, false);
 #define bring_to_front_pid(windows, pid) bring_to_front(windows, get_winindex_by_pid(windows, pid))
@@ -28,7 +30,7 @@ struct window_t {
 	int oldwidth;
 	int oldheight;
 	bool resizable;
-	const char *title;
+	char title[WINDOW_TITLE_STR_SIZE];
 	const gfx_sprite_t *icon;
 	uint8_t type;
 	const uint8_t *data;

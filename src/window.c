@@ -78,7 +78,7 @@ int new_window(struct window_t *windows, const char *title, uint8_t type, int wi
 			window->active = true;
 			window->pid = 0xFFFFFF;
 			window->pid = smallest_available_pid(windows);
-			window->title = title;
+			strcpy(window->title, title);
 			window->x = (GFX_LCD_WIDTH - width) / 2;
 			window->y = (GFX_LCD_HEIGHT - TASKBAR_HEIGHT - TASKBAR_MARGIN - WINTITLE_HEIGHT - height) / 2;
 			window->width = width;
@@ -285,7 +285,7 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 					i += 3;
 					break;
 				case PS_SETWINDOWTITLE:
-					window->title = (char*)(window->data + i + 1);
+					strcpy(window->title, (char*)(window->data + i + 1));
 					i += strlen(window->title) + 1;
 					break;
 				case PS_SETWINDOWOPTION: {
@@ -314,7 +314,10 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 					break;
 				case PS_ICON:
 					i++;
-					const gfx_sprite_t *icon = icons[(int)(window->data[i])];
+					int index = (int)(window->data[i]);
+					if (index < 1 || index >= sizeof(icons)/sizeof(icons[1])) break;
+					const gfx_sprite_t *icon = icons[index];
+					if (!icon) break;
 					if (draw_contents) gfx_TransparentSprite(icon, gfx_GetTextX(), gfx_GetTextY());
 					cx += icon->width;
 					break;
@@ -416,6 +419,9 @@ int exec_fileman(struct window_t *window, struct context_t *shellcontext, bool s
 			break;
 	}
 
+	int xmin = 70;
+	int ymin = 2;
+
 	if (selected) {
 		bool button_prgm = cursor_in_rect(wx+1, wy, 60, 12);
 		bool button_appvar = cursor_in_rect(wx+1, wy+12, 60, 12);
@@ -428,14 +434,14 @@ int exec_fileman(struct window_t *window, struct context_t *shellcontext, bool s
 
 		// Yes, this code draws graphics whether or not draw_contents is set
 		uint8_t buf = gfx_GetDraw();
-		gfx_SetDrawScreen();
+		//gfx_SetDrawScreen();
 		if (file_count != 0 && files) {
-			int cx = 70;
-			int cy = 20;
+			int cx = xmin;
+			int cy = ymin;
 			for (int j = 0; j < file_count; j++) {
 				if (cursor_in_rect(wx + cx - 2, wy + cy - 2, 80, 20)) {
-					gfx_SetColor(COL_GRAY);
-					gfx_Rectangle(wx + cx - 2, wy + cy - 2, 80, 20);
+					//gfx_SetColor(COL_GRAY);
+					//gfx_Rectangle(wx + cx - 2, wy + cy - 2, 80, 20);
 					//gfx_BlitRectangle(gfx_buffer, wx + cx - 2, wy + cy - 2, 80, 20);
 					if (shellcontext->mousedown && !shellcontext->prev_mousedown_slowtimer) {
 						switch (files[j].type) {
@@ -444,7 +450,7 @@ int exec_fileman(struct window_t *window, struct context_t *shellcontext, bool s
 								/* TODO: Uncomment this when the CE toolchain adds callback support for apps
 								   I guess for now you can't run programs :c */
 #if 0
-								static const char msg[] = "Hey!";
+								static const char msg[] = "Hey!"; // Test message
 								gfx_End();
 								os_RunPrgm(files[j].name, (void*)msg, sizeof msg, runshell);
 #endif
@@ -455,13 +461,13 @@ int exec_fileman(struct window_t *window, struct context_t *shellcontext, bool s
 						}
 					}
 				} else {
-					gfx_SetColor(COL_WHITE);
-					gfx_Rectangle(wx + cx - 2, wy + cy - 2, 80, 20);
+					//gfx_SetColor(COL_WHITE);
+					//gfx_Rectangle(wx + cx - 2, wy + cy - 2, 80, 20);
 				}
 
 				cx += 80;
 				if (cx + 80 > ww) {
-					cx = 70;
+					cx = xmin;
 					cy += 20;
 				}
 				if (cy + 32 > wh) {
@@ -470,7 +476,7 @@ int exec_fileman(struct window_t *window, struct context_t *shellcontext, bool s
 
 			}
 		}
-		gfx_SetDraw(buf);
+		//gfx_SetDraw(buf);
 	}
 
 	if (draw_contents) {
@@ -491,14 +497,14 @@ int exec_fileman(struct window_t *window, struct context_t *shellcontext, bool s
 
 //		ui_box(COL_GRAY, cx, cy, ww - cx + wx - 6, wh - cy + wy - 6, true);
 		if (file_count != 0 && files) {
-			int cx = 70;
-			int cy = 20;
+			int cx = xmin;
+			int cy = ymin;
 			for (int j = 0; j < file_count; j++) {
 				gfx_TransparentSprite(ico_file, wx + cx, wy + cy);
 				gfx_PrintStringXY(files[j].name, wx + cx + 20, wy + cy + 4);
 				cx += 80;
 				if (cx + 80 > ww) {
-					cx = 70;
+					cx = xmin;
 					cy += 20;
 				}
 				if (cy + 32 > wh) {

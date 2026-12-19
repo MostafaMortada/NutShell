@@ -40,7 +40,7 @@ In the base directory of the repo, there are two utilities (run them from the ba
 **Make sure to have the CE C toolchain (and Lua, optionally) installed on your system.**
 
 *The following step is optional, unless you've modified the scripts in `src/pista/`. Otherwise, the needed assets are pre-compiled.*
-*Also, for this command specifically, Windows is unsupported at the moment as the `compilepistascripts.lua` file depends on the `ls` shell command.*
+*Also, for this command specifically, Windows is unsupported at the moment as the `tokenizepistachios.lua` file depends on the `ls` shell command.*
 
 3. `make pista`
 
