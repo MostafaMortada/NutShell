@@ -24,7 +24,7 @@ end
 local filename = arg[1]
 
 if filename == "-h" or filename == "--help" then
-	io.stderr:write("PistaScript compiler by StephenM\nUnnamed beta version\nproper help text coming soon\n")
+	io.stderr:write("PistaScript tokenizer by StephenM\nUnnamed beta version\nproper help text coming soon\n")
 	os.exit(0)
 end
 

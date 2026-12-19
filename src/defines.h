@@ -19,7 +19,7 @@
 
 #define WINTITLE_HEIGHT spr_titlebar_middle_height
 #define TASKBAR_HEIGHT 28
-#define TASKBAR_MARGIN 8
+#define TASKBAR_MARGIN 0//8
 #define MAX_WINDOW_NUM 32
 #define GLYPH_WIDTH 6 // Currently unused since the font is proportional
 

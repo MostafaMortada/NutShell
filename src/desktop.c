@@ -15,7 +15,7 @@
 #include "window.h"
 #include "wallpaper.h"
 #include "pista/include/scripts.h"
-#include "asm/hooks.h"
+//#include "asm/hooks.h"
 //#include "filesystem.h"
 
 int desktop(struct window_t *windows, struct context_t *shellcontext) {
@@ -268,9 +268,9 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 			gfx_SetDrawScreen();
 
 			{
-				struct bounds_t b = limit_box(shellcontext->cursorx - 1, shellcontext->cursory - 1, cur_busyarrow_width + 2, cur_busyarrow_height + 2);
-				gfx_BlitRectangle(gfx_buffer, b.x, b.y, b.width, b.height);
-				gfx_TransparentSprite(cur_busyarrow, shellcontext->cursorx, shellcontext->cursory);
+//				struct bounds_t b = limit_box(shellcontext->cursorx - 1, shellcontext->cursory - 1, cur_busyarrow_width + 2, cur_busyarrow_height + 2);
+//				gfx_BlitRectangle(gfx_buffer, b.x, b.y, b.width, b.height);
+				gfx_TransparentSprite(cur_busy_overlay, shellcontext->cursorx + 7, shellcontext->cursory + 5);
 			}
 
 			gfx_SetDrawBuffer();
@@ -288,13 +288,13 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 			int tbar_y = 240 - TASKBAR_HEIGHT - TASKBAR_MARGIN + shellcontext->taskbar_yoffset;
 
 			gfx_SetColor(COL_WHITE);
-			gfx_FillRectangle(TASKBAR_MARGIN, tbar_y, 320 - TASKBAR_MARGIN * 2, TASKBAR_HEIGHT);
-			/*for (int r = tbar_y; r < tbar_y + TASKBAR_HEIGHT; r+=2) {
+			//gfx_FillRectangle(TASKBAR_MARGIN, tbar_y, 320 - TASKBAR_MARGIN * 2, TASKBAR_HEIGHT);
+			for (int r = tbar_y; r < tbar_y + TASKBAR_HEIGHT; r+=2) {
 				for (int c = TASKBAR_MARGIN; c < 320 - TASKBAR_MARGIN; c+=2) {
 					gfx_SetPixel(c, r);
 					gfx_SetPixel(c+1, r+1);
 				}
-			}*/
+			}
 			gfx_SetColor(COL_GRAY);
 			gfx_VertLine(TASKBAR_HEIGHT + TASKBAR_MARGIN, tbar_y + 4, TASKBAR_HEIGHT - 8);
 			//gfx_HorizLine(0, 239 - TASKBAR_HEIGHT, 320);
@@ -312,13 +312,13 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 			}
 
 			int ic = 0;
-			gfx_SetColor(COL_SELECT);
+			gfx_SetColor(spr_titlebar_middle->data[0]);
 			for (int i = 0; i < MAX_WINDOW_NUM; i++) {
 				int o = get_winindex_by_pid(windows, i);
 				if (o != -1 && windows[o].icon) {
 					int x = 38 + TASKBAR_MARGIN + ic * 24;
 					int y = tbar_y + TASKBAR_HEIGHT/2 - 8;
-					if (shellcontext->idwindow_selected == o) gfx_FillRectangle(x-4, tbar_y, 24, TASKBAR_HEIGHT);
+					if (shellcontext->idwindow_selected == o) gfx_Rectangle(x-4, tbar_y, 24, TASKBAR_HEIGHT);
 					gfx_TransparentSprite(windows[o].icon, x, y);
 					ic++;
 				}

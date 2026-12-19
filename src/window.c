@@ -2,7 +2,7 @@
 
 #include "window.h"
 #include "defines.h"
-#include "asm/asm_utils.h"
+//#include "asm/asm_utils.h"
 #include <string.h>
 #include <graphx.h>
 #include <keypadc.h>
@@ -71,7 +71,7 @@ int get_winindex_by_pid(struct window_t *windows, int pid) {
 }
 
 int new_window(struct window_t *windows, const char *title, uint8_t type, int width, int height) {
-	int index = MAX_WINDOW_NUM - 1;
+	int index = -1;
 	for (int i = 0; i < MAX_WINDOW_NUM; i++) {
 		if (!windows[i].active) {
 			struct window_t *window = &windows[i];
@@ -97,8 +97,9 @@ int new_window(struct window_t *windows, const char *title, uint8_t type, int wi
 			break;
 		}
 	}
+	if (index == -1) return -1;
 	bring_to_front(windows, index);
-	return 0;
+	return index;
 }
 
 void bring_to_front(struct window_t *windows, int index) {
@@ -166,7 +167,9 @@ bool draw_window(struct window_t *window, struct context_t *shellcontext, bool s
 					int wid = ww - spr_titlebar_left_width - spr_titlebar_right_width + 1;
 					for (int o = 0; o < spr_titlebar_middle_height; o++) {
 						gfx_SetColor(spr_titlebar_middle->data[o]);
-						gfx_HorizLine(x, wy + o, wid);
+						if (spr_titlebar_middle->data[o] != COL_TRANS) {
+							gfx_HorizLine(x, wy + o, wid);
+						}
 					}
 				}
 
@@ -347,6 +350,9 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 							gfx_SetTextXY(wx + bbx + cx, wy + bby + cy);
 						}
 						if (cy + 10 > bbh) {
+							do {
+								i++;
+							} while (window->data[i] != 0);
 							break;
 						}
 						gfx_PrintChar(window->data[i]);
@@ -458,7 +464,7 @@ int exec_fileman(struct window_t *window, struct context_t *shellcontext, bool s
 					cx = 70;
 					cy += 20;
 				}
-				if (cy + 20 > wh) {
+				if (cy + 32 > wh) {
 					break;
 				}
 
@@ -468,13 +474,20 @@ int exec_fileman(struct window_t *window, struct context_t *shellcontext, bool s
 	}
 
 	if (draw_contents) {
+		void *freeram = NULL;
 		gfx_SetColor(COL_GRAY);
-		gfx_VertLine(wx+62, wy, wh-2);
+		gfx_VertLine(wx+62, wy, wh-14);
+		gfx_HorizLine(wx+2, wy+wh-14, ww-4);
 		gfx_PrintStringXY("Programs", wx + 4, wy+2);
 		gfx_HorizLine(wx+2, wy+12, 60);
 		gfx_PrintStringXY("AppVars", wx + 4, wy+15);
 		gfx_HorizLine(wx+2, wy+25, 60);
-
+		os_ArcChk();
+		gfx_SetTextXY(wx+4, wy+wh-11);
+		gfx_PrintString("FLASH free: ");
+		gfx_PrintUInt(os_TempFreeArc / 1000, 4);
+		gfx_PrintString("K / RAM free: ");
+		gfx_PrintUInt(os_MemChk(&freeram), 6);
 
 //		ui_box(COL_GRAY, cx, cy, ww - cx + wx - 6, wh - cy + wy - 6, true);
 		if (file_count != 0 && files) {
@@ -488,7 +501,7 @@ int exec_fileman(struct window_t *window, struct context_t *shellcontext, bool s
 					cx = 70;
 					cy += 20;
 				}
-				if (cy + 20 > wh) {
+				if (cy + 32 > wh) {
 					break;
 				}
 
