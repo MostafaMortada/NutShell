@@ -6,6 +6,8 @@ Section 0
 	CenterWindow
 
 Section 1
+	CloseIfUnfocused
+
 	Button 5 10 40 10
 		Cursor 5 40
 		Text "huh?" 0

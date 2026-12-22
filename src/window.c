@@ -82,11 +82,11 @@ int new_window(struct window_t *windows, const char *title, uint8_t type, int wi
 	return index;
 }
 
-int new_ps_window(struct window_t *windows, struct context_t *shellcontext, uint8_t *data) {
+int new_ps_window(struct window_t *windows, struct context_t *shellcontext, const uint8_t *data) {
 	int index = new_window(windows, "Pistachio", 1, 64, 64);
 	if (index == -1) return -1;
-	windows[index].data = data;
-	draw_window(&windows[0], shellcontext, false, false);
+	windows[0].data = data;
+	draw_window(&windows[0], shellcontext, true, false);
 	return 0;
 }
 
@@ -294,6 +294,11 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 				case PS_CENTERWINDOW:
 					window->x = (GFX_LCD_WIDTH - window->width) / 2;
 					window->y = (GFX_LCD_HEIGHT - TASKBAR_HEIGHT - TASKBAR_MARGIN - WINTITLE_HEIGHT - window->height) / 2;
+					break;
+				case PS_CLOSEIFUNFOCUSED:
+					if (selected) break; // Only continues if window is not selected, and then the window is closed
+				case PS_CLOSEWINDOW:
+					window->active = false;
 					break;
 				case PS_ICON:
 					i++;

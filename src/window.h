@@ -40,7 +40,7 @@ struct window_t {
 int smallest_available_pid(struct window_t *windows);
 int get_winindex_by_pid(struct window_t *windows, int pid);
 int new_window(struct window_t *windows, const char *title, uint8_t type, int width, int height);
-int new_ps_window(struct window_t *windows, struct context_t *shellcontext, uint8_t *data);
+int new_ps_window(struct window_t *windows, struct context_t *shellcontext, const uint8_t *data);
 void bring_to_front(struct window_t *windows, int index);
 bool set_fullscreen_mode(struct window_t *window, bool fullscreen);
 bool draw_window(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents);

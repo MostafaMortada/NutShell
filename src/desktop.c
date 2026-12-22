@@ -160,6 +160,9 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 
 			if (boundbox_start) {
 				shellcontext->idwindow_selected = new_ps_window(windows, shellcontext, ps_script_start);
+				win0.icon = NULL;
+				win0.x = 0;
+				win0.y = 240 - TASKBAR_HEIGHT - TASKBAR_MARGIN + shellcontext->taskbar_yoffset - win0.height;
 				full_redraw = true;
 			}
 
@@ -191,6 +194,7 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 						//if (i == 0) {shellcontext->idwindow_selected = 0; break;}
 						if (i == shellcontext->idwindow_selected) break;
 
+						draw_window(&windows[shellcontext->idwindow_selected], shellcontext, false, false);
 						shellcontext->idwindow_selected = 0;
 						bring_to_front(windows, i);
 
@@ -199,6 +203,7 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 					}
 				}
 				if (cursoronbg && shellcontext->idwindow_selected != DESKTOP) { // If no window under cursor, select the background
+					draw_window(&windows[shellcontext->idwindow_selected], shellcontext, false, false);
 					shellcontext->idwindow_selected = DESKTOP;
 					full_redraw = true;
 				}
