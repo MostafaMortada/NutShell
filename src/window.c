@@ -30,26 +30,6 @@ static const gfx_sprite_t * const icons[] = {
 //	ico_16
 };
 
-/*int create_window_struct(char *title, int width, int height) {
-	for (int i = 0; i < MAX_WINDOW_NUM; i++) {
-		if (!windows[i].active) {
-			struct window_t *window = &windows[i];
-			window->title = title;
-			window->x = (GFX_LCD_WIDTH - width) / 2;
-			window->y = (GFX_LCD_HEIGHT - 28 - WINTITLE_HEIGHT - height) / 2;
-			window->width = width;
-			window->height = height;
-			window->data = "Blank window";
-			window->dataoffset = 0;
-			window->bordered = true;
-			window->fullscreen = false;
-			window->resizable = true;
-			return i;
-		}
-	}
-	return -1;
-}*/
-
 int smallest_available_pid(struct window_t *windows) {
 	int pid = 0;
 	for (int i = 0; i < MAX_WINDOW_NUM; i++) {
@@ -102,6 +82,14 @@ int new_window(struct window_t *windows, const char *title, uint8_t type, int wi
 	return index;
 }
 
+int new_ps_window(struct window_t *windows, struct context_t *shellcontext, uint8_t *data) {
+	int index = new_window(windows, "Pistachio", 1, 64, 64);
+	if (index == -1) return -1;
+	windows[index].data = data;
+	draw_window(&windows[0], shellcontext, false, false);
+	return 0;
+}
+
 void bring_to_front(struct window_t *windows, int index) {
 	if (windows[index].active) {
 		for (int o = index; o > 0; o--) {
@@ -138,8 +126,7 @@ bool set_fullscreen_mode(struct window_t *window, bool fullscreen) {
 }
 
 bool draw_window(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents) {
-	//bool full_redraw = false;
-	if (window == NULL) return false;
+	if (!window) return false;
 	if (!window->active) return false;
 	gfx_SetClipRegion(0, 0, 320, 240);
 	gfx_SetTextConfig(gfx_text_clip);
@@ -234,7 +221,7 @@ bool draw_window(struct window_t *window, struct context_t *shellcontext, bool s
 }
 
 int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents) {
-	if (window->data == NULL) return 0;
+	if (!window->data) return 0;
 
 	int outflag = 0;
 
@@ -253,13 +240,9 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 	int cx = 0;
 	int cy = 0;
 
-//	if (!window->data) return 1;
-
 	bool text_bold = false;
-	bool text_ital = false;
+	bool text_ital = false; // TODO: Write a good italics character drawer for fucks sake
 	bool text_uline = false;
-
-	//int mainsection = 0;
 
 	gfx_SetTextFGColor(COL_BLACK);
 	gfx_SetTextBGColor(COL_TRANS);
@@ -358,6 +341,10 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 							} while (window->data[i] != 0);
 							break;
 						}
+						if (text_uline) {
+							gfx_SetColor(COL_BLACK);
+							gfx_HorizLine(gfx_GetTextX(), gfx_GetTextY()+8, gfx_GetCharWidth(window->data[i]) + 1);
+						};
 						gfx_PrintChar(window->data[i]);
 						if (text_bold) {
 							gfx_SetTextXY(gfx_GetTextX() - gfx_GetCharWidth(window->data[i]) + 1, gfx_GetTextY());
@@ -373,6 +360,12 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 					break;
 				case PS_BOLD:
 					text_bold = !text_bold;
+					break;
+				case PS_ITAL:
+					text_ital = !text_ital;
+					break;
+				case PS_ULINE:
+					text_uline = !text_uline;
 					break;
 				default:
 					break;
