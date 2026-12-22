@@ -116,9 +116,13 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 			shellcontext->cursory = shellcontext->cursory < miny ? miny : shellcontext->cursory > 239 ? 239 : shellcontext->cursory;
 		}
 		if ((frame - 1) % 32 == 0) shellcontext->prev_mousedown_slowtimer = shellcontext->mousedown;
+		if ((frame - 1) % 32 == 0) shellcontext->prev_mousedown2_slowtimer = shellcontext->mousedown2;
 		shellcontext->prev_mousedown = shellcontext->mousedown;
+		shellcontext->prev_mousedown2 = shellcontext->mousedown2;
 		shellcontext->mousedown = kb_IsDown(kb_Key2nd) || kb_IsDown(kb_KeyEnter);
+		shellcontext->mousedown2 = kb_IsDown(kb_KeyAlpha) || kb_IsDown(kb_KeyChs);
 		bool click = shellcontext->mousedown && !shellcontext->prev_mousedown;
+		bool click2 = shellcontext->mousedown2 && !shellcontext->prev_mousedown2;
 
 		// remember to add null check here
 
@@ -250,6 +254,13 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 				selwindow.height = selwindow.height + shellcontext->cursory - cy_at_drago;
 			}
 		}
+
+		if (!resizing_window && !dragging_window && click2 && shellcontext->idwindow_selected == DESKTOP) {
+			shellcontext->idwindow_selected = new_ps_window(windows, shellcontext, ps_script_menu_rc_desktop);
+			win0.icon = NULL;
+			full_redraw = true;
+		}
+
 
 		if (boundbox_start || (selwindow.bordered && (boundbox_titlebar_min || boundbox_titlebar_max || boundbox_titlebar_close)) || (selwindow.resizable && boundbox_resizecorner && !selwindow.fullscreen)) {
 			shellcontext->cursoricon = shellcontext->mousedown ? shellcontext->cursoricon : CURSOR_ICON_FINGER;

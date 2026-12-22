@@ -25,6 +25,7 @@
 #define PS_SETWINDOWOPTION 25
 #define PS_CLOSEIFUNFOCUSED 26
 #define PS_CLOSEWINDOW     27
+#define PS_WINDOWTOMOUSE   28
 #define PS_END             255
 #define PS_BORDERED        0
 #define PS_FULLSCREEN      1

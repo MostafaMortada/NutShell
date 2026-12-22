@@ -60,6 +60,9 @@ struct context_t {
 	bool mousedown;
 	bool prev_mousedown;
 	bool prev_mousedown_slowtimer; // This exists because the selected window is only processed every set number of frames rather than every frame
+	bool mousedown2; // "Right"-click
+	bool prev_mousedown2;
+	bool prev_mousedown2_slowtimer;
 	float cursorvx; // Velocity (~No shit~)
 	float cursorvy; // ^
 	int idwindow_selected; // index into window array (-1 if the desktop is selected) NOTE: see the defines above

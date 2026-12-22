@@ -300,6 +300,10 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 				case PS_CLOSEWINDOW:
 					window->active = false;
 					break;
+				case PS_WINDOWTOMOUSE:
+					window->x = shellcontext->cursorx;
+					window->y = shellcontext->cursory;
+					break;
 				case PS_ICON:
 					i++;
 					int index = (int)(window->data[i]);
