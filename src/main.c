@@ -86,6 +86,7 @@ int runshell(void *data, int retval) {
 	new_ps_window(windows, &shellcontext, ps_script_welcome);
 	new_ps_window(windows, &shellcontext, ps_script_welcome);
 	new_window(windows, "File Manager", 2, 240, 100);
+	new_window(windows, "System Monitor", 3, 240, 100);
 
 	while (kb_AnyKey());
 

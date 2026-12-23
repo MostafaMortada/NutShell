@@ -53,5 +53,14 @@ Compiled appvars are in `bin/`, installer is in `NutShell-Installer/bin/`.
 
 ----------
 
+## Licensing
+
 (c) Copyright 2026 StephenM
-GNU GPL v3 License
+
+All code in this project belongs to StephenM under the GNU GPL v3 License unless stated otherwise.
+
+The code in the NutShell installer is taken from https://github.com/CE-Programming/app_tools which permits copying the sources.
+
+The sample wallpapers provided in this repository belong to their respective authors and artists and I am in no way claiming ownership over them. If any of the artists want me to remove their wallpaper, I will gladly do so.
+
+Some of the icons in this repository were drawn by me based on the Papirus Icon Theme, which are distributed under the GNU GPL v3 license.

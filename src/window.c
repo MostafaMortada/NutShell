@@ -73,6 +73,7 @@ int new_window(struct window_t *windows, const char *title, uint8_t type, int wi
 			window->icon = NULL;
 			if (type == 1) window->icon = ico_pistachio;
 			if (type == 2) window->icon = ico_fileman;
+			if (type == 3) window->icon = ico_sysmon;
 			index = i;
 			break;
 		}
@@ -164,7 +165,7 @@ bool draw_window(struct window_t *window, struct context_t *shellcontext, bool s
 				gfx_TransparentSprite(spr_titlebar_right, wx + ww - spr_titlebar_right_width, wy);
 
 				gfx_SetTextFGColor(COL_WHITE);
-				gfx_PrintStringXY(window->title, wx + 24, wy + 4);
+				gfx_PrintStringXY(window->title, wx + spr_titlebar_left_width+21, wy + 5);
 				//gfx_PrintStringXY(window->title, (wx + ww - gfx_GetStringWidth(window->title)) / 2, wy + 4); // Centered title
 				gfx_SetTextFGColor(COL_WHITE);
 			} else {
@@ -185,12 +186,12 @@ bool draw_window(struct window_t *window, struct context_t *shellcontext, bool s
 				gfx_TransparentSprite(spr_titlebar_right_gray, wx + ww - spr_titlebar_right_gray_width, wy);
 
 				gfx_SetTextFGColor(COL_GRAY);
-				gfx_PrintStringXY(window->title, wx + 24, wy + 4);
+				gfx_PrintStringXY(window->title, wx + spr_titlebar_left_width+21, wy + 5);
 				gfx_SetTextFGColor(COL_WHITE);
 			}
 
 			if (window->icon != NULL) {
-				gfx_TransparentSprite(window->icon, wx + 5, wy + (WINTITLE_HEIGHT - window->icon->height)/2);
+				gfx_TransparentSprite(window->icon, wx + 1+spr_titlebar_left_width, wy + (WINTITLE_HEIGHT - window->icon->height)/2);
 			}
 		}
 		//ui_box(COL_GRAY, wx, wy + yoff, ww, wh, false);
@@ -211,6 +212,9 @@ bool draw_window(struct window_t *window, struct context_t *shellcontext, bool s
 			break;
 		case 2:
 			outflag = exec_fileman(window, shellcontext, selected, draw_contents);
+			break;
+		case 3:
+			outflag = exec_sysmon(window, shellcontext, selected, draw_contents);
 			break;
 		default:
 			break;
@@ -524,6 +528,37 @@ int exec_fileman(struct window_t *window, struct context_t *shellcontext, bool s
 
 			}
 		}
+	}
+
+	return outflag;
+}
+
+int exec_sysmon(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents) {
+	int outflag = 0;
+
+	int yoff = window->bordered ? WINTITLE_HEIGHT : 0;
+	int wx = window->x;
+	int wy = window->y + yoff;
+	int ww = window->width;
+	int wh = window->height;
+
+	gfx_SetTextFGColor(COL_BLACK);
+	gfx_SetTextBGColor(COL_TRANS);
+	gfx_SetTextTransparentColor(COL_TRANS);
+
+	if (draw_contents) {
+		void *freeram = NULL;
+		gfx_SetColor(COL_GRAY);
+		gfx_SetTextXY(wx+4, wy+2);
+		gfx_PrintString("RAM free: ");
+		gfx_PrintUInt(os_MemChk(&freeram), 6);
+		gfx_PrintString(" bytes");
+		gfx_SetTextXY(wx+4, wy+12);
+		gfx_PrintString("windows[");
+		gfx_PrintUInt(MAX_WINDOW_NUM, MAX_WINDOW_NUM < 10 ? 1 : MAX_WINDOW_NUM < 100 ? 2 : MAX_WINDOW_NUM < 1000 ? 3 : 6);
+		gfx_PrintString("] array: ");
+		gfx_PrintUInt(sizeof(struct window_t) * MAX_WINDOW_NUM, 6);
+		gfx_PrintString(" bytes");
 	}
 
 	return outflag;

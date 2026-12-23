@@ -73,6 +73,13 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 			}
 		}
 
+		if (kb_IsDown(kb_KeyZoom)) {
+			for (int i = 64; i < 64+128; i++) {
+				lcd_Palette[i] = gfx_Darken(lcd_Palette[i], 128);
+			}
+			full_redraw = true;
+		}
+
 		enum cursor_icon_t prevcuricon = shellcontext->cursoricon;
 
 		int prevcx = shellcontext->cursorx;

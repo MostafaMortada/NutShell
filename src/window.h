@@ -47,6 +47,7 @@ bool draw_window(struct window_t *window, struct context_t *shellcontext, bool s
 
 int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents);
 int exec_fileman    (struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents);
+int exec_sysmon     (struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents);
 int exec_vbscript   (struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents); // Definition coming soon
 
 #endif
