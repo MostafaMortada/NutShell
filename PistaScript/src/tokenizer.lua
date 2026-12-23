@@ -1,5 +1,7 @@
 #!/usr/bin/lua
 
+local tokens = require("PistaScript.src.tokens")
+
 function split(str)
 	local out = {}
 	if not str or str == "" then return {} end
@@ -40,58 +42,6 @@ if not handle then
 end
 local plaintext = handle:read("a")
 handle:close()
-
-local tokens = {
-	-- Commands
-	END = 0xFF,
-	SETWINDOWDIM = 1,
-	ICON = 2,
-	TEXT = 3,
-	ENDTEXT = 4,
-	BOLD = 5,
-	ITAL = 6,
-	ULINE = 7,
-	BACKSPACE = 8,
-	TAB = 9,
-	BR = 10,
-	CURSOR = 11,
-	BOUNDBOX = 12,
-	SPRITE = 13,
-	SETVAR = 14,
-	BUTTON = 15,
-	ENDBUTTON = 16,
-	DRAWBUTTON = 17,
-	MAIN = 18,
-	SETWINDOWTITLE = 19,
-	CENTERWINDOW = 20,
-	IF = 21,
-	ENDIF = 22,
-	GOSECTION = 23,
-	SECTION = 24,
-	SETWINDOWOPTION = 25,
-	CLOSEIFUNFOCUSED = 26,
-	CLOSEWINDOW = 27,
-	WINDOWTOMOUSE = 28,
-
-	-- SETWINDOWFLAG options
-	BORDERED = 0,
-	FULLSCREEN = 1,
-	RESIZABLE = 2,
-	ACTIVE = 3,
-
-	FALSE = 0,
-	TRUE = 1,
-	NO = 0,
-	YES = 1,
-
-	-- BOUNDBOX options
-	FULL = 0,
-	XMIN = 1,
-	XMAX = 2,
-	YMIN = 3,
-	YMAX = 4,
-
-}
 
 local tbl = split(plaintext)
 --tbl[#tbl+1] = 0

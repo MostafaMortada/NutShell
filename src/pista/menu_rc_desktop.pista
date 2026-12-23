@@ -10,8 +10,10 @@ Section 1
 	Button 0 0 64 10
 	EndButton
 	Cursor 0 0
-	Text "Menu" 0
-	Cursor 0 0
-	DrawButton 64 10
+	Text "Create New" 0
+	br
+	Text "Icons" 0
+	br
+	Text "Display" 0
 
 End

@@ -12,17 +12,17 @@
 
 static const gfx_sprite_t * const icons[] = {
 	NULL,
-	ico_info,
-	ico_warn,
-	ico_folder,
-	ico_file,
-	ico_file_basic,
+	ico_info,           // 1
+	ico_warn,           // 2
+	ico_folder,         // 3
+	ico_file,           // 4
+	ico_file_basic,     // 5
 	ico_file_c,
 	ico_file_bin,
-	ico_file_icebin,
+	ico_file_icebin,    // 8
 	ico_file_icesrc,
 	ico_file_vbs,
-	ico_file_py,
+	ico_file_py,        // 11
 	ico_file_mid,
 	ico_file_zip,
 //	ico_14,
@@ -336,13 +336,18 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 					} while (window->data[i] != PS_ENDBUTTON);
 					break;
 				}
+				case PS_BR:
+					cx = 0;
+					cy += 10;
+					break;
 				case PS_TEXT:
 					i++;
 					do {
-						if (cx + gfx_GetCharWidth(window->data[i]) > bbw) {
+						if (cx + gfx_GetCharWidth(window->data[i]) > bbw || window->data[i] == '\n') {
 							cx = 0;
 							cy += 10;
 							gfx_SetTextXY(wx + bbx + cx, wy + bby + cy);
+//							if (window->data[i] == '\n') i++;
 						}
 						if (cy + 10 > bbh) {
 							do {
@@ -350,15 +355,19 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 							} while (window->data[i] != 0);
 							break;
 						}
-						if (text_uline) {
-							gfx_SetColor(COL_BLACK);
-							gfx_HorizLine(gfx_GetTextX(), gfx_GetTextY()+8, gfx_GetCharWidth(window->data[i]) + 1);
-						};
-						gfx_PrintChar(window->data[i]);
-						if (text_bold) {
-							gfx_SetTextXY(gfx_GetTextX() - gfx_GetCharWidth(window->data[i]) + 1, gfx_GetTextY());
+						if (draw_contents) {
+							if (text_uline) {
+								gfx_SetColor(COL_BLACK);
+								gfx_HorizLine(gfx_GetTextX(), gfx_GetTextY()+8, gfx_GetCharWidth(window->data[i]) + 1);
+							};
 							gfx_PrintChar(window->data[i]);
-							cx++;
+							if (text_bold) {
+								gfx_SetTextXY(gfx_GetTextX() - gfx_GetCharWidth(window->data[i]) + 1, gfx_GetTextY());
+								gfx_PrintChar(window->data[i]);
+								cx++;
+							}
+						} else {
+							if (text_bold) cx++;
 						}
 						cx += gfx_GetCharWidth(window->data[i]);
 						i++;

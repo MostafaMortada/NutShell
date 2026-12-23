@@ -24,7 +24,7 @@ for i = 1, #filelist do
 	local binname = filelist[i]:gsub("src/pista/", "src/pista/bin/"):gsub("%.pista", ".bin")
 	local cname = filelist[i]:gsub("src/pista/", "src/pista/include/"):gsub("%.pista", ".c")
 	local plain = filelist[i]:match("([^/\\]+)$"):match("(.+)%..+$") or filelist[i]:match("([^/\\]+)$")
-	os.execute("lua PistaScript/src/pistascript.lua " .. filelist[i] .. " > " .. binname)
+	os.execute("lua PistaScript/src/tokenizer.lua " .. filelist[i] .. " > " .. binname)
 	os.execute(string.format("convbin -i %s -o %s -j bin -k c -n ps_script_%s", binname, cname, plain))
 	local h = io.open(cname, "r")
 	local d = h:read("a")

@@ -6,7 +6,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "ui.h"
-#include "gfx/gfx.h"
+#include "gfx/include/gfx.h"
 
 #define U8(str) ((const uint8_t *)(str))
 

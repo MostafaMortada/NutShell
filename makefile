@@ -9,8 +9,8 @@ CFLAGS = -Wall -Wextra -Oz
 CXXFLAGS = -Wall -Wextra -Oz
 LTO = YES
 PREFER_OS_LIBC = YES
-MAKE_GFX = cd $(GFXDIR) && $(CONVIMG)
-EXTRA_CLEAN = rm -f src/gfx/*.c src/gfx/*.h src/gfx/convimg.yaml.lst
+MAKE_GFX = cd $(GFXDIR) && mkdir include -p && $(CONVIMG)
+EXTRA_CLEAN = rm -rf src/gfx/include src/gfx/convimg.yaml.lst
 
 include $(shell cedev-config --makefile)
 

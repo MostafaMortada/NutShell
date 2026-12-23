@@ -40,6 +40,7 @@ outputs:
   - type: c
     const: true
     include-file: gfx.h
+    directory: include
     palettes:
       - mainpal
     converts:
