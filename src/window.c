@@ -215,7 +215,7 @@ bool draw_window(struct window_t *window, struct context_t *shellcontext, bool s
 		default:
 			break;
 	}
-	if (outflag & 1<<0) return true;
+	if (outflag & EXEC_OUTFLAG_FULLREDRAW) return true;
 
 	return false;
 }
