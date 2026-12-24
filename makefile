@@ -12,6 +12,12 @@ PREFER_OS_LIBC = YES
 MAKE_GFX = cd $(GFXDIR) && mkdir include -p && $(CONVIMG)
 EXTRA_CLEAN = rm -rf src/gfx/include src/gfx/convimg.yaml.lst
 
+BFLAG_TRANSLUCENT_TASKBAR ?= 0
+
+ifeq ($(BFLAG_TRANSLUCENT_TASKBAR),1)
+	CFLAGS += -DBFLAG_TRANSLUCENT_TASKBAR
+endif
+
 include $(shell cedev-config --makefile)
 
 pista:

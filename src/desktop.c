@@ -34,6 +34,7 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 
 	//fs_printdbgtree();
 
+	int wallpaper_status = load_wallpaper(shellcontext->config.wallpaper_appvar);
 
 	// A bunch of debug stuff
 
@@ -58,6 +59,7 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 	while (kb_AnyKey());
 	while (!kb_AnyKey());
 	while (kb_AnyKey());
+
 	for(;;) {
 		kb_Scan();
 		if (!dragging_window && !shellcontext->mousedown) {
@@ -290,34 +292,32 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 
 			gfx_SetDrawScreen();
 
-			{
-//				struct bounds_t b = limit_box(shellcontext->cursorx - 1, shellcontext->cursory - 1, cur_busyarrow_width + 2, cur_busyarrow_height + 2);
-//				gfx_BlitRectangle(gfx_buffer, b.x, b.y, b.width, b.height);
-				gfx_TransparentSprite(cur_busy_overlay, shellcontext->cursorx + 7, shellcontext->cursory + 5);
-			}
+			gfx_TransparentSprite(cur_busy_overlay, shellcontext->cursorx + 7, shellcontext->cursory + 5);
 
 			gfx_SetDrawBuffer();
 
-			gfx_FillScreen(COL_WALL);
-			draw_wallpaper(shellcontext->config.wallpaper_appvar);
+			gfx_FillScreen(COL_BLACK); // Bye bye COL_WALL o/
+			if (!wallpaper_status) draw_wallpaper(shellcontext->config.wallpaper_appvar);
 
-			gfx_SetDrawBuffer();
-
-			int redr = -1; // i forgot why i made this variable
 			for (int i = MAX_WINDOW_NUM - 1; i >= 0; i--) {
-				if (windows[i].active && !windows[i].minimized) redr = draw_window(&windows[i], shellcontext, i == shellcontext->idwindow_selected, true) ? i : redr;
+				if (windows[i].active && !windows[i].minimized) draw_window(&windows[i], shellcontext, i == shellcontext->idwindow_selected, true);
 			}
 
 			int tbar_y = 240 - TASKBAR_HEIGHT - TASKBAR_MARGIN + shellcontext->taskbar_yoffset;
 
 			gfx_SetColor(COL_WHITE);
-			//gfx_FillRectangle(TASKBAR_MARGIN, tbar_y, 320 - TASKBAR_MARGIN * 2, TASKBAR_HEIGHT);
+
+#ifndef BFLAG_TRANSLUCENT_TASKBAR
+			gfx_FillRectangle(TASKBAR_MARGIN, tbar_y, 320 - TASKBAR_MARGIN * 2, TASKBAR_HEIGHT);
+#else
 			for (int r = tbar_y; r < tbar_y + TASKBAR_HEIGHT; r+=2) {
 				for (int c = TASKBAR_MARGIN; c < 320 - TASKBAR_MARGIN; c+=2) {
 					gfx_SetPixel(c, r);
 					gfx_SetPixel(c+1, r+1);
 				}
 			}
+#endif
+
 			gfx_SetColor(COL_GRAY);
 			gfx_VertLine(TASKBAR_HEIGHT + TASKBAR_MARGIN, tbar_y + 4, TASKBAR_HEIGHT - 8);
 			//gfx_HorizLine(0, 239 - TASKBAR_HEIGHT, 320);
@@ -408,16 +408,6 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 				break;
 		}
 
-		/*
-		gfx_SetTextBGColor(COL_WHITE);
-		gfx_SetTextFGColor(COL_BLACK);
-		gfx_SetTextXY(0, 0);
-		gfx_PrintInt(win0.x, 8); gfx_PrintString(", ");
-		gfx_PrintInt(win0.y, 8);
-		gfx_SetTextXY(0, 8);
-		gfx_PrintInt(win0.width, 8); gfx_PrintString(", ");
-		gfx_PrintInt(win0.height, 8);
-		*/
 		frame++;
 	}
 

@@ -63,8 +63,9 @@ int new_window(struct window_t *windows, const char *title, uint8_t type, int wi
 			window->y = (GFX_LCD_HEIGHT - TASKBAR_HEIGHT - TASKBAR_MARGIN - WINTITLE_HEIGHT - height) / 2;
 			window->width = width;
 			window->height = height;
-			window->data = NULL;
-			window->dataoffset = 0;
+			window->rodata = NULL;
+			window->rodataoffset = 0;
+			window->userdata = NULL;
 			window->bordered = true;
 			window->minimized = false;
 			window->fullscreen = false;
@@ -84,9 +85,9 @@ int new_window(struct window_t *windows, const char *title, uint8_t type, int wi
 }
 
 int new_ps_window(struct window_t *windows, struct context_t *shellcontext, const uint8_t *data) {
-	int index = new_window(windows, "Pistachio", 1, 64, 64);
+	int index = new_window(windows, "Pistachio", WINDOW_TYPE_PISTA, 64, 64);
 	if (index == -1) return -1;
-	windows[0].data = data;
+	windows[0].rodata = data;
 	draw_window(&windows[0], shellcontext, true, false);
 	return 0;
 }
@@ -126,79 +127,74 @@ bool set_fullscreen_mode(struct window_t *window, bool fullscreen) {
 	return true;
 }
 
+int draw_window_frame(struct window_t *window, bool selected, const gfx_sprite_t **border) {
+	gfx_SetClipRegion(0, 0, 320, 240);
+	gfx_SetTextConfig(gfx_text_clip);
+	int yoff = window->bordered ? border[1]->height : 0;
+	int a = selected ? 0 : 3;
+	int wx = window->x;
+	int wy = window->y;
+	int ww = window->width;
+	int wh = window->height;
+
+	gfx_SetTextFGColor(COL_WHITE);
+	gfx_SetTextBGColor(COL_TRANS);
+	gfx_SetTextTransparentColor(COL_TRANS);
+
+	gfx_SetColor(COL_WHITE);
+	gfx_FillRectangle(wx, wy + yoff, ww, wh);
+
+	if (window->bordered) {
+		gfx_SetColor(border[a+1]->data[0]);
+		gfx_Rectangle(wx, wy + yoff - 1, ww, wh + 1);
+		gfx_Rectangle(wx+1, wy + yoff - 1, ww - 2, wh);
+
+		for (int o = 0; o < border[a+1]->height; o++) {
+			gfx_SetColor(border[a+1]->data[o]);
+			if (border[a+1]->data[o] != COL_TRANS) gfx_HorizLine(wx + border[a+0]->width, wy + o, ww - border[a+0]->width - border[a+2]->width + 1);
+		}
+
+		gfx_TransparentSprite(border[a+0], wx, wy);
+		gfx_TransparentSprite(border[a+2], wx + ww - border[a+2]->width, wy);
+
+		gfx_SetTextFGColor(selected ? COL_WHITE : border[a+0]->data[0]);
+		gfx_PrintStringXY(window->title, wx + border[a+0]->width+21, wy + 5);
+		gfx_SetTextFGColor(COL_WHITE);
+
+		if (window->icon != NULL) {
+			gfx_TransparentSprite(window->icon, wx + 1 + border[a+0]->width, wy + (WINTITLE_HEIGHT - window->icon->height)/2);
+		}
+	}
+
+	if (window->resizable && !window->fullscreen) {
+		gfx_TransparentSprite(spr_resizewindow, wx + ww - spr_resizewindow_width, wy + wh + yoff - spr_resizewindow_height);
+	}
+
+	return yoff;
+}
+
 bool draw_window(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents) {
 	if (!window) return false;
 	if (!window->active) return false;
 	gfx_SetClipRegion(0, 0, 320, 240);
 	gfx_SetTextConfig(gfx_text_clip);
-	int yoff = window->bordered ? WINTITLE_HEIGHT : 0;
+
+	const gfx_sprite_t *border[] = {
+		spr_titlebar_left,
+		spr_titlebar_middle,
+		spr_titlebar_right,
+		spr_titlebar_left_gray,
+		spr_titlebar_middle_gray,
+		spr_titlebar_right_gray,
+	};
+	//int yoff = window->bordered ? WINTITLE_HEIGHT : 0;
+	int yoff = window->bordered ? border[1]->height : 0;
 	int wx = window->x;
 	int wy = window->y;
 	int ww = window->width;
 	int wh = window->height;
 	if (draw_contents) {
-		gfx_SetTextFGColor(COL_WHITE);
-		gfx_SetTextBGColor(COL_TRANS);
-		gfx_SetTextTransparentColor(COL_TRANS);
-
-		gfx_SetColor(COL_WHITE);
-		gfx_FillRectangle(wx, wy + yoff, ww, wh);
-
-		if (window->bordered) {
-			if (selected) {
-				gfx_SetColor(spr_titlebar_middle->data[0]);
-				gfx_Rectangle(wx, wy + yoff - 1, ww, wh + 1);
-				gfx_Rectangle(wx+1, wy + yoff - 1, ww - 2, wh);
-
-				{
-					int x = wx + spr_titlebar_left_width;
-					int wid = ww - spr_titlebar_left_width - spr_titlebar_right_width + 1;
-					for (int o = 0; o < spr_titlebar_middle_height; o++) {
-						gfx_SetColor(spr_titlebar_middle->data[o]);
-						if (spr_titlebar_middle->data[o] != COL_TRANS) {
-							gfx_HorizLine(x, wy + o, wid);
-						}
-					}
-				}
-
-				gfx_TransparentSprite(spr_titlebar_left, wx, wy);
-				gfx_TransparentSprite(spr_titlebar_right, wx + ww - spr_titlebar_right_width, wy);
-
-				gfx_SetTextFGColor(COL_WHITE);
-				gfx_PrintStringXY(window->title, wx + spr_titlebar_left_width+21, wy + 5);
-				//gfx_PrintStringXY(window->title, (wx + ww - gfx_GetStringWidth(window->title)) / 2, wy + 4); // Centered title
-				gfx_SetTextFGColor(COL_WHITE);
-			} else {
-				gfx_SetColor(spr_titlebar_middle_gray->data[0]);
-				gfx_Rectangle(wx, wy + yoff - 1, ww, wh + 1);
-				gfx_Rectangle(wx+1, wy + yoff - 1, ww - 2, wh);
-
-				{
-					int x = wx + spr_titlebar_left_width;
-					int wid = ww - spr_titlebar_left_width - spr_titlebar_right_width + 1;
-					for (int o = 0; o < spr_titlebar_middle_gray_height; o++) {
-						gfx_SetColor(spr_titlebar_middle_gray->data[o]);
-						gfx_HorizLine(x, wy + o, wid);
-					}
-				}
-
-				gfx_TransparentSprite(spr_titlebar_left_gray, wx, wy);
-				gfx_TransparentSprite(spr_titlebar_right_gray, wx + ww - spr_titlebar_right_gray_width, wy);
-
-				gfx_SetTextFGColor(COL_GRAY);
-				gfx_PrintStringXY(window->title, wx + spr_titlebar_left_width+21, wy + 5);
-				gfx_SetTextFGColor(COL_WHITE);
-			}
-
-			if (window->icon != NULL) {
-				gfx_TransparentSprite(window->icon, wx + 1+spr_titlebar_left_width, wy + (WINTITLE_HEIGHT - window->icon->height)/2);
-			}
-		}
-		//ui_box(COL_GRAY, wx, wy + yoff, ww, wh, false);
-
-		if (window->resizable && !window->fullscreen) {
-			gfx_TransparentSprite(spr_resizewindow, wx + ww - spr_resizewindow_width, wy + wh + yoff - spr_resizewindow_height);
-		}
+		yoff = draw_window_frame(window, selected, border);
 	}
 	gfx_SetTextFGColor(COL_BLACK);
 	//if (!draw_contents && !selected) return false;
@@ -207,13 +203,13 @@ bool draw_window(struct window_t *window, struct context_t *shellcontext, bool s
 
 	int outflag = 0;
 	switch (window->type) {
-		case 1:
+		case WINDOW_TYPE_PISTA:
 			outflag = exec_pistascript(window, shellcontext, selected, draw_contents);
 			break;
-		case 2:
+		case WINDOW_TYPE_FILEMAN:
 			outflag = exec_fileman(window, shellcontext, selected, draw_contents);
 			break;
-		case 3:
+		case WINDOW_TYPE_SYSMON:
 			outflag = exec_sysmon(window, shellcontext, selected, draw_contents);
 			break;
 		default:
@@ -225,7 +221,7 @@ bool draw_window(struct window_t *window, struct context_t *shellcontext, bool s
 }
 
 int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents) {
-	if (!window->data) return 0;
+	if (!window->rodata) return 0;
 
 	int outflag = 0;
 
@@ -252,42 +248,42 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 	gfx_SetTextBGColor(COL_TRANS);
 	gfx_SetTextTransparentColor(COL_TRANS);
 
-	int i = window->dataoffset;
+	int i = window->rodataoffset;
 	gfx_SetClipRegion(0, 0, 320, 240);
 	for (;;) {
-		if (window->data[i] == PS_END) {
+		if (window->rodata[i] == PS_END) {
 			break;
 		} else {
 			gfx_SetTextXY(wx + bbx + cx, wy + bby + cy);
 			gfx_SetClipRegion(wx + bbx, wy + bby, wx + bbx + bbw, wy + bby + bbh);
 			gfx_SetTextFGColor(draw_contents ? COL_BLACK : COL_TRANS);
-			switch (window->data[i]) {
+			switch (window->rodata[i]) {
 				case PS_SECTION:
-					window->dataoffset = i;
+					window->rodataoffset = i;
 					i++;
 					break;
 				case PS_SETWINDOWDIM:
-					window->width = window->data[i + 1] + window->data[i + 2] * 256;
-					window->height = window->data[i + 3];
+					window->width = window->rodata[i + 1] + window->rodata[i + 2] * 256;
+					window->height = window->rodata[i + 3];
 					i += 3;
 					break;
 				case PS_SETWINDOWTITLE:
-					strcpy(window->title, (char*)(window->data + i + 1));
+					strcpy(window->title, (char*)(window->rodata + i + 1));
 					i += strlen(window->title) + 1;
 					break;
 				case PS_SETWINDOWOPTION: {
-					switch (window->data[i+1]) {
+					switch (window->rodata[i+1]) {
 						case PS_BORDERED:
-							window->bordered = window->data[i+2] != PS_FALSE;
+							window->bordered = window->rodata[i+2] != PS_FALSE;
 							break;
 						case PS_FULLSCREEN:
-							set_fullscreen_mode(window, window->data[i+2] != PS_FALSE);
+							set_fullscreen_mode(window, window->rodata[i+2] != PS_FALSE);
 							break;
 						case PS_RESIZABLE:
-							window->resizable = window->data[i+2] != PS_FALSE;
+							window->resizable = window->rodata[i+2] != PS_FALSE;
 							break;
 						case PS_ACTIVE:
-							window->active = window->data[i+2] != PS_FALSE;
+							window->active = window->rodata[i+2] != PS_FALSE;
 							break;
 						default:
 							break;
@@ -310,7 +306,7 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 					break;
 				case PS_ICON:
 					i++;
-					int index = (int)(window->data[i]);
+					int index = (int)(window->rodata[i]);
 					if (index < 1 || index >= sizeof(icons)/sizeof(icons[1])) break;
 					const gfx_sprite_t *icon = icons[index];
 					if (!icon) break;
@@ -318,26 +314,26 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 					cx += icon->width;
 					break;
 				case PS_CURSOR:
-					cx = window->data[i + 1] + window->data[i + 2] * 256;
-					cy = window->data[i + 3];
+					cx = window->rodata[i + 1] + window->rodata[i + 2] * 256;
+					cy = window->rodata[i + 3];
 					i += 3;
 					break;
 				case PS_DRAWBUTTON:
 					gfx_SetColor(COL_GRAY);
 					if (draw_contents)
-					gfx_Rectangle(gfx_GetTextX(), gfx_GetTextY(), window->data[i + 1] + window->data[i + 2] * 256, window->data[i + 3]);
+					gfx_Rectangle(gfx_GetTextX(), gfx_GetTextY(), window->rodata[i + 1] + window->rodata[i + 2] * 256, window->rodata[i + 3]);
 					i += 3;
 					break;
 				case PS_BUTTON: {
-					int bx = wx + bbx + window->data[i + 1] + window->data[i + 2] * 256;
-					int by = wy + bby + window->data[i + 3];
-					int bw = window->data[i + 4] + window->data[i + 5] * 256;
-					int bh = window->data[i + 6];
+					int bx = wx + bbx + window->rodata[i + 1] + window->rodata[i + 2] * 256;
+					int by = wy + bby + window->rodata[i + 3];
+					int bw = window->rodata[i + 4] + window->rodata[i + 5] * 256;
+					int bh = window->rodata[i + 6];
 					i += 6;
 					if (selected && cursor_in_rect(bx, by, bw, bh) && shellcontext->mousedown && !shellcontext->prev_mousedown_slowtimer) break;
 					do {
 						i++;
-					} while (window->data[i] != PS_ENDBUTTON);
+					} while (window->rodata[i] != PS_ENDBUTTON);
 					break;
 				}
 				case PS_BR:
@@ -347,35 +343,35 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 				case PS_TEXT:
 					i++;
 					do {
-						if (cx + gfx_GetCharWidth(window->data[i]) > bbw || window->data[i] == '\n') {
+						if (cx + gfx_GetCharWidth(window->rodata[i]) > bbw || window->rodata[i] == '\n') {
 							cx = 0;
 							cy += 10;
 							gfx_SetTextXY(wx + bbx + cx, wy + bby + cy);
-//							if (window->data[i] == '\n') i++;
+//							if (window->rodata[i] == '\n') i++;
 						}
 						if (cy + 10 > bbh) {
 							do {
 								i++;
-							} while (window->data[i] != 0);
+							} while (window->rodata[i] != 0);
 							break;
 						}
 						if (draw_contents) {
 							if (text_uline) {
 								gfx_SetColor(COL_BLACK);
-								gfx_HorizLine(gfx_GetTextX(), gfx_GetTextY()+8, gfx_GetCharWidth(window->data[i]) + 1);
+								gfx_HorizLine(gfx_GetTextX(), gfx_GetTextY()+8, gfx_GetCharWidth(window->rodata[i]) + 1);
 							};
-							gfx_PrintChar(window->data[i]);
+							gfx_PrintChar(window->rodata[i]);
 							if (text_bold) {
-								gfx_SetTextXY(gfx_GetTextX() - gfx_GetCharWidth(window->data[i]) + 1, gfx_GetTextY());
-								gfx_PrintChar(window->data[i]);
+								gfx_SetTextXY(gfx_GetTextX() - gfx_GetCharWidth(window->rodata[i]) + 1, gfx_GetTextY());
+								gfx_PrintChar(window->rodata[i]);
 								cx++;
 							}
 						} else {
 							if (text_bold) cx++;
 						}
-						cx += gfx_GetCharWidth(window->data[i]);
+						cx += gfx_GetCharWidth(window->rodata[i]);
 						i++;
-					} while (window->data[i] != 0);
+					} while (window->rodata[i] != 0);
 					text_bold = false;
 					text_ital = false;
 					text_uline = false;
@@ -394,7 +390,7 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 			}
 		}
 
-		/*if (cx + gfx_GetCharWidth(window->data[i]) > bbw) {
+		/*if (cx + gfx_GetCharWidth(window->rodata[i]) > bbw) {
 			cx = 0;
 			cy += 10;
 			gfx_SetTextXY(wx + bbx + cx, wy + bby + cy);
@@ -423,7 +419,7 @@ int exec_fileman(struct window_t *window, struct context_t *shellcontext, bool s
 
 	struct filename_t *files = NULL;
 	uint8_t file_count = 0;
-	switch (window->dataoffset) {
+	switch (window->rodataoffset) {
 		case 1:
 			files = namelist_prgm;
 			file_count = namelistsize_prgm;
@@ -443,8 +439,8 @@ int exec_fileman(struct window_t *window, struct context_t *shellcontext, bool s
 		if (button_prgm || button_appvar) shellcontext->cursoricon = CURSOR_ICON_FINGER;
 		if (shellcontext->mousedown && !shellcontext->prev_mousedown_slowtimer) {
 			outflag = outflag | 1<<0;
-			if (button_prgm) window->dataoffset = 1;
-			if (button_appvar) window->dataoffset = 2;
+			if (button_prgm) window->rodataoffset = 1;
+			if (button_appvar) window->rodataoffset = 2;
 		}
 
 		// Yes, this code draws graphics whether or not draw_contents is set
@@ -564,7 +560,7 @@ int exec_sysmon(struct window_t *window, struct context_t *shellcontext, bool se
 	return outflag;
 }
 
-// NOTE: VOBLIT!!! Please put the VBS interpreter in this function when you're done with it:
+// NOTE: Voblit!!! Please put the VBS interpreter in this function when you're done with it:
 // int exec_vbscript(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents) {
-// For now the return value is just: lsb is set to initiate full screen redraw
+// For now the return value is just: lsb is set to request full screen redraw
 // Reference the other exec_* functions for reference on how they do their thing

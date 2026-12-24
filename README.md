@@ -47,9 +47,15 @@ In the base directory of the repo, there are two utilities (run them from the ba
 *The following steps are mandatory:*
 
 4. `make gfx`
-5. `make installer`
+5. `make installer` *(see section below about build flags)*
 
 Compiled appvars are in `bin/`, installer is in `NutShell-Installer/bin/`.
+
+### Build Flags
+
+Append these to `make installer` to build with the flags.
+
+`BFLAG_TRANSLUCENT_TASKBAR=1` : Makes the taskbar translucent.
 
 ----------
 

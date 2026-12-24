@@ -28,9 +28,9 @@
 #define COL_TRANS 0
 #define COL_BLACK 1
 #define COL_WHITE 2
-#define COL_GRAY 3
-#define COL_SELECT 4
-#define COL_WALL 10 // Background color (in case wallpaper wasn't able to be drawn)
+#define COL_GRAY (spr_titlebar_left_gray->data[0])
+//#define COL_SELECT 4
+//#define COL_WALL 10 // Background color (in case wallpaper wasn't able to be drawn)
 
 #define GLYPH_ARROW_RIGHT 165 // ->
 

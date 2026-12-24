@@ -8,25 +8,55 @@
 #include <graphx.h>
 #include <string.h>
 
-void load_wallpaper(char *varname) {
-	uint8_t var = ti_Open(varname, "r");
-	if (var == 0) return;
-	ti_Seek(0, SEEK_SET, var);
-	struct wallpapervar_t *wall = (struct wallpapervar_t *) ti_GetDataPtr(var);
-	for (int i = 0; i < 256; i+=2) {
-		lcd_Palette[i/2 + 64] = wall->palette[i] + wall->palette[i + 1] * 256;
-	}
-	ti_Close(var);
+void fullscreenerr(char *message) {
+	gfx_FillScreen(COL_BLACK);
+	gfx_SetTextFGColor(COL_WHITE);
+	gfx_SetTextBGColor(COL_BLACK);
+	//gfx_PrintStringXY("SHELL ERROR", 2, 2);
+	print_centered(message, GFX_LCD_HEIGHT/2 - 10);
+	print_centered("Press any key to go back.", GFX_LCD_HEIGHT/2 + 2);
+	gfx_SwapDraw();
+	while (kb_AnyKey());
+	while (!kb_AnyKey());
+	while (kb_AnyKey());
 	return;
 }
 
-void draw_wallpaper(char *varname) {
+int load_wallpaper(char *varname) {
 	uint8_t var = ti_Open(varname, "r");
-	if (var == 0) return;
-	ti_Seek(270, SEEK_SET, var);
-	zx7_Decompress(gfx_vbuffer, ti_GetDataPtr(var));
+	if (var == 0) {
+		fullscreenerr("Failed to open wallpaper appvar!");
+		return 1;
+	}
+	ti_Seek(0, SEEK_SET, var);
+	struct wallpapervar_t *wall = (struct wallpapervar_t *) ti_GetDataPtr(var);
+	char supposed_header[] = "NUTSHELLWALL";
+	if (memcmp(supposed_header, wall->header, 12) != 0) {
+		fullscreenerr("Invalid wallpaper!");
+		return 2;
+	}
+	for (int i = 0; i < wall->palette_size; i+=2) {
+		lcd_Palette[i/2 + 64] = wall->data[i] + wall->data[i + 1] * 256;
+	}
 	ti_Close(var);
-	return;
+	return 0;
+}
+
+int draw_wallpaper(char *varname) {
+	uint8_t var = ti_Open(varname, "r");
+	if (var == 0) {
+		fullscreenerr("Failed to open wallpaper appvar!");
+		return 1;
+	}
+	struct wallpapervar_t *wall = (struct wallpapervar_t *) ti_GetDataPtr(var);
+	char supposed_header[] = "NUTSHELLWALL";
+	if (memcmp(supposed_header, wall->header, 12) != 0) {
+		fullscreenerr("Invalid wallpaper!");
+		return 2;
+	}
+	zx7_Decompress(gfx_vbuffer, wall->data + wall->palette_size);
+	ti_Close(var);
+	return 0;
 }
 
 void select_wallpaper(struct context_t *shellcontext) {
@@ -52,15 +82,7 @@ void select_wallpaper(struct context_t *shellcontext) {
 	gfx_SetTextBGColor(COL_WHITE);
 
 	if (namelistsize_wall == 0) {
-		gfx_FillScreen(COL_BLACK);
-		gfx_SetTextFGColor(COL_WHITE);
-		gfx_SetTextBGColor(COL_BLACK);
-		print_centered("No wallpapers were found!", GFX_LCD_HEIGHT/2 - 10);
-		print_centered("Press any key to go back.", GFX_LCD_HEIGHT/2 + 2);
-		gfx_SwapDraw();
-		while (kb_AnyKey());
-		while (!kb_AnyKey());
-		while (kb_AnyKey());
+		fullscreenerr("No wallpapers were found!");
 		return;
 	}
 
