@@ -21,7 +21,7 @@
 #define WINDOW_TYPE_VBS     4
 
 // Bitmasks for return value of the exec_* functions.
-#define EXEC_OUTFLAG_FULLREDRAW (1<<0)
+#define EXEC_OUTFLAG_FULLREDRAW (1<<0) // If set, window has requested a full screen redraw.
 
 struct window_t {
 	bool active;
@@ -50,6 +50,7 @@ int smallest_available_pid(struct window_t *windows);
 
 int get_winindex_by_pid(struct window_t *windows, int pid);
 
+// For the uint8_t type parameter, see the WINDOW_TYPE_* defines at the top of the file.
 int new_window(struct window_t *windows, const char *title, uint8_t type, int width, int height);
 
 // A convenient shorthand to create a new window that runs on PistaScript.
@@ -60,10 +61,12 @@ void bring_to_front(struct window_t *windows, int index);
 
 bool set_fullscreen_mode(struct window_t *window, bool fullscreen);
 
+// Returns the height of the titlebar.
 int draw_window_frame(struct window_t *window, bool selected, const gfx_sprite_t **border);
 
 /*
  * The name is a bit outdated. Call this function to process a window in general.
+ * Boolean returned is whether the window requested a full screen redraw.
  */
 bool draw_window(struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents);
 
