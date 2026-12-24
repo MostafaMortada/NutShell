@@ -21,5 +21,5 @@ os.execute("mkdir -p wallpapers/converted_appvars/")
 for i = 1, #filelist do
 	local plain = filelist[i]:match("([^/\\]+)$"):match("(.+)%..+$") or filelist[i]:match("([^/\\]+)$")
 	print(filelist[i], plain)
-	os.execute("sh convertwallpaper.sh " .. filelist[i] .. " " .. plain:upper())
+	os.execute("sh convertwallpaper.sh " .. filelist[i] .. " " .. plain)
 end
