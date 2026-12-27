@@ -37,7 +37,7 @@ In the base directory of the repo, there are two utilities (run them from the ba
 1. Clone with `git clone --recurse-submodules https://github.com/MostafaMortada/NutShell`
 2. `cd NutShell`
 
-**Make sure to have the CE C toolchain (and Lua, optionally) installed on your system.**
+**Make sure to have the latest CE C toolchain (and Lua, optionally, for step 3, and to use the other random utilities in the repo) installed on your system.**
 
 *The following step is optional, unless you've modified the scripts in `src/pista/`. Otherwise, the needed assets are pre-compiled.*
 *Also, for this command specifically, Windows is unsupported at the moment as the `tokenizepistachios.lua` file depends on the `ls` shell command.*
