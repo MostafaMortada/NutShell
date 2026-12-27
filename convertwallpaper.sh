@@ -2,13 +2,13 @@
 
 echo -e "palettes:
   - name: bgpalette
-    max-entries: 128
+    max-entries: 127
     images: automatic
 
 converts:
   - name: background1
     palette: bgpalette
-    palette-offset: 64
+    palette-offset: 128
     compress: zx7
     width-and-height: false
     images:

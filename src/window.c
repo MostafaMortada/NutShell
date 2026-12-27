@@ -72,9 +72,22 @@ int new_window(struct window_t *windows, const char *title, uint8_t type, int wi
 			window->resizable = true;
 			window->type = type;
 			window->icon = NULL;
-			if (type == 1) window->icon = ico_pistachio;
-			if (type == 2) window->icon = ico_fileman;
-			if (type == 3) window->icon = ico_sysmon;
+			switch (type) {
+				case WINDOW_TYPE_PISTA:
+					window->icon = ico_pistachio;
+					break;
+				case WINDOW_TYPE_FILEMAN:
+					window->icon = ico_fileman;
+					break;
+				case WINDOW_TYPE_SYSMON:
+					window->icon = ico_sysmon;
+					break;
+				case WINDOW_TYPE_VBSCRIPT:
+					window->icon = ico_monokuma;
+					break;
+				default:
+					break;
+			}
 			index = i;
 			break;
 		}
@@ -125,6 +138,13 @@ bool set_fullscreen_mode(struct window_t *window, bool fullscreen) {
 	}
 	window->fullscreen = fullscreen;
 	return true;
+}
+
+void close_window(struct window_t *window) {
+	if (!window->active) return;
+	free(window->userdata);
+	window->active = false;
+	return;
 }
 
 int draw_window_frame(struct window_t *window, bool selected, const gfx_sprite_t **border) {
@@ -283,7 +303,8 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 							window->resizable = window->rodata[i+2] != PS_FALSE;
 							break;
 						case PS_ACTIVE:
-							window->active = window->rodata[i+2] != PS_FALSE;
+							if (window->rodata[i+2] == PS_FALSE) close_window(window);
+							outflag |= EXEC_OUTFLAG_FULLREDRAW;
 							break;
 						default:
 							break;
@@ -298,7 +319,8 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 				case PS_CLOSEIFUNFOCUSED:
 					if (selected) break; // Only continues if window is not selected, and then the window is closed
 				case PS_CLOSEWINDOW:
-					window->active = false;
+					if (window->rodata[i+2] == PS_FALSE) close_window(window);
+					outflag |= EXEC_OUTFLAG_FULLREDRAW;
 					break;
 				case PS_WINDOWTOMOUSE:
 					window->x = shellcontext->cursorx;

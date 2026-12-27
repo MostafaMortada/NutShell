@@ -14,6 +14,6 @@ struct wallpapervar_t {
 
 int load_wallpaper(char *varname);
 int draw_wallpaper(char *varname);
-void select_wallpaper(struct context_t *shellcontext);
+bool select_wallpaper(struct context_t *shellcontext);
 
 #endif

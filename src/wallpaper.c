@@ -36,7 +36,7 @@ int load_wallpaper(char *varname) {
 		return 2;
 	}
 	for (int i = 0; i < wall->palette_size; i+=2) {
-		lcd_Palette[i/2 + 64] = wall->data[i] + wall->data[i + 1] * 256;
+		lcd_Palette[i/2 + 128] = wall->data[i] + wall->data[i + 1] * 256;
 	}
 	ti_Close(var);
 	return 0;
@@ -59,7 +59,7 @@ int draw_wallpaper(char *varname) {
 	return 0;
 }
 
-void select_wallpaper(struct context_t *shellcontext) {
+bool select_wallpaper(struct context_t *shellcontext) {
 	struct filename_t namelist_wall[24];
 	uint8_t namelistsize_wall = 0;
 
@@ -83,8 +83,10 @@ void select_wallpaper(struct context_t *shellcontext) {
 
 	if (namelistsize_wall == 0) {
 		fullscreenerr("No wallpapers were found!");
-		return;
+		return true;
 	}
+
+	bool ex = true;
 
 	int opt = -1;
 	for (;;) {
@@ -103,6 +105,7 @@ void select_wallpaper(struct context_t *shellcontext) {
 		} while (! (up || down || enter || exit));
 		if (exit) break;
 		if (enter) {
+			ex = false;
 			strcpy(shellcontext->config.wallpaper_appvar, namelist_wall[opt].name);
 			break;
 		}
@@ -127,5 +130,5 @@ void select_wallpaper(struct context_t *shellcontext) {
 
 	while (kb_AnyKey());
 	load_wallpaper(shellcontext->config.wallpaper_appvar);
-	return;
+	return ex;
 }

@@ -15,10 +15,10 @@
 #define bring_to_front_pid(windows, pid) bring_to_front(windows, get_winindex_by_pid(windows, pid))
 
 // Values for the `type` field in window_t struct
-#define WINDOW_TYPE_PISTA   1
-#define WINDOW_TYPE_FILEMAN 2
-#define WINDOW_TYPE_SYSMON  3
-#define WINDOW_TYPE_VBS     4
+#define WINDOW_TYPE_PISTA    1
+#define WINDOW_TYPE_FILEMAN  2
+#define WINDOW_TYPE_SYSMON   3
+#define WINDOW_TYPE_VBSCRIPT 4
 
 // Bitmasks for return value of the exec_* functions.
 #define EXEC_OUTFLAG_FULLREDRAW (1<<0) // If set, window has requested a full screen redraw.
@@ -60,6 +60,8 @@ int new_ps_window(struct window_t *windows, struct context_t *shellcontext, cons
 void bring_to_front(struct window_t *windows, int index);
 
 bool set_fullscreen_mode(struct window_t *window, bool fullscreen);
+
+void close_window(struct window_t *window);
 
 // Returns the height of the titlebar.
 int draw_window_frame(struct window_t *window, bool selected, const gfx_sprite_t **border);

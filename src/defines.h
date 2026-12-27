@@ -29,6 +29,23 @@
 #define COL_BLACK 1
 #define COL_WHITE 2
 #define COL_GRAY (spr_titlebar_left_gray->data[0])
+
+#define COL_TI_BLUE     10
+#define COL_TI_RED      11
+#define COL_TI_BLACK    12
+#define COL_TI_MAGENTA  13
+#define COL_TI_GREEN    14
+#define COL_TI_ORANGE   15
+#define COL_TI_BROWN    16
+#define COL_TI_NAVY     17
+#define COL_TI_LTBLUE   18
+#define COL_TI_YELLOW   19
+#define COL_TI_WHITE    20
+#define COL_TI_LTGRAY   21
+#define COL_TI_MEDGRAY  22
+#define COL_TI_GRAY     23
+#define COL_TI_DARKGRAY 24
+
 //#define COL_SELECT 4
 //#define COL_WALL 10 // Background color (in case wallpaper wasn't able to be drawn)
 

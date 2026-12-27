@@ -47,7 +47,7 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 		for (int c = 0; c < 32; c++) {
 			gfx_SetColor(r * 32 + c);
 			gfx_FillRectangle(c * 10, r * 10 + 30, 10, 10);
-			gfx_SetTextFGColor(255 - r * 32 - c);
+			gfx_SetTextFGColor(COL_BLACK);
 			gfx_SetTextXY(c * 10, r * 10 + 30);
 			gfx_PrintChar(r * 32 + c);
 		}
@@ -65,12 +65,14 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 		if (!dragging_window && !shellcontext->mousedown) {
 			if (kb_IsDown(kb_KeyGraph)) break;
 			if (kb_IsDown(kb_KeyClear) && shellcontext->idwindow_selected != DESKTOP) {
-				selwindow.active = false;
+				close_window(&selwindow);
 				full_redraw = true;
 				shellcontext->idwindow_selected = DESKTOP;
 			}
 			if (kb_IsDown(kb_KeyWindow)) {
-				select_wallpaper(shellcontext);
+				if (!select_wallpaper(shellcontext)) {
+					wallpaper_status = 0;
+				}
 				full_redraw = true;
 			}
 		}
@@ -124,8 +126,10 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 			shellcontext->cursorx = shellcontext->cursorx < minx ? minx : shellcontext->cursorx > 319 ? 319 : shellcontext->cursorx;
 			shellcontext->cursory = shellcontext->cursory < miny ? miny : shellcontext->cursory > 239 ? 239 : shellcontext->cursory;
 		}
-		if ((frame - 1) % 32 == 0) shellcontext->prev_mousedown_slowtimer = shellcontext->mousedown;
-		if ((frame - 1) % 32 == 0) shellcontext->prev_mousedown2_slowtimer = shellcontext->mousedown2;
+		if ((frame - 1) & 0x20 == 0) {
+			shellcontext->prev_mousedown_slowtimer = shellcontext->mousedown;
+			shellcontext->prev_mousedown2_slowtimer = shellcontext->mousedown2;
+		}
 		shellcontext->prev_mousedown = shellcontext->mousedown;
 		shellcontext->prev_mousedown2 = shellcontext->mousedown2;
 		shellcontext->mousedown = kb_IsDown(kb_Key2nd) || kb_IsDown(kb_KeyEnter);
@@ -171,80 +175,80 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 		if (!resizing_window && !dragging_window && click) {
 			if (cursor_in_rect(TASKBAR_MARGIN, 240 - TASKBAR_HEIGHT - TASKBAR_MARGIN + shellcontext->taskbar_yoffset, 320 - TASKBAR_MARGIN * 2, TASKBAR_HEIGHT)) {
 
-			if (boundbox_start) {
-				shellcontext->idwindow_selected = new_ps_window(windows, shellcontext, ps_script_start);
-				win0.icon = NULL;
-				win0.x = 0;
-				win0.y = 240 - TASKBAR_HEIGHT - TASKBAR_MARGIN + shellcontext->taskbar_yoffset - win0.height;
-				full_redraw = true;
-			}
-
-			int ic = 0;
-			for (int i = 0; i < MAX_WINDOW_NUM; i++) {
-				int o = get_winindex_by_pid(windows, i);
-				if (o != -1 && windows[o].icon) {
-					int x = 38 + TASKBAR_MARGIN + ic * 24;
-					int y = tbar_y + TASKBAR_HEIGHT/2 - 8;
-					if (shellcontext->mousedown && !shellcontext->prev_mousedown && cursor_in_rect(x - 4, tbar_y, 24, TASKBAR_HEIGHT)) {
-						shellcontext->idwindow_selected = 0;
-						windows[o].minimized = false;
-						bring_to_front(windows, o);
-						full_redraw = true;
-						break;
-					}
-					ic++;
+				if (boundbox_start) {
+					shellcontext->idwindow_selected = new_ps_window(windows, shellcontext, ps_script_start);
+					win0.icon = NULL;
+					win0.x = 0;
+					win0.y = 240 - TASKBAR_HEIGHT - TASKBAR_MARGIN + shellcontext->taskbar_yoffset - win0.height;
+					full_redraw = true;
 				}
-			}
+
+				int ic = 0;
+				for (int i = 0; i < MAX_WINDOW_NUM; i++) {
+					int o = get_winindex_by_pid(windows, i);
+					if (o != -1 && windows[o].icon) {
+						int x = 38 + TASKBAR_MARGIN + ic * 24;
+						int y = tbar_y + TASKBAR_HEIGHT/2 - 8;
+						if (shellcontext->mousedown && !shellcontext->prev_mousedown && cursor_in_rect(x - 4, tbar_y, 24, TASKBAR_HEIGHT)) {
+							shellcontext->idwindow_selected = 0;
+							windows[o].minimized = false;
+							bring_to_front(windows, o);
+							full_redraw = true;
+							break;
+						}
+						ic++;
+					}
+				}
 
 			} else {
 
 
-			{
-				bool cursoronbg = true;
-				for (int i = 0; i < MAX_WINDOW_NUM; i++) {
-					if (windows[i].active && !windows[i].minimized && cursor_in_rect(windows[i].x, windows[i].y, windows[i].width, windows[i].height + (windows[i].bordered ? WINTITLE_HEIGHT : 0))) {
-						cursoronbg = false;
-						//if (i == 0) {shellcontext->idwindow_selected = 0; break;}
-						if (i == shellcontext->idwindow_selected) break;
+				{
+					bool cursoronbg = true;
+					for (int i = 0; i < MAX_WINDOW_NUM; i++) {
+						if (windows[i].active && !windows[i].minimized && cursor_in_rect(windows[i].x, windows[i].y, windows[i].width, windows[i].height + (windows[i].bordered ? WINTITLE_HEIGHT : 0))) {
+							cursoronbg = false;
+							//if (i == 0) {shellcontext->idwindow_selected = 0; break;}
+							if (i == shellcontext->idwindow_selected) break;
 
+							draw_window(&windows[shellcontext->idwindow_selected], shellcontext, false, false);
+							shellcontext->idwindow_selected = 0;
+							bring_to_front(windows, i);
+
+							full_redraw = true;
+							break;
+						}
+					}
+					if (cursoronbg && shellcontext->idwindow_selected != DESKTOP) { // If no window under cursor, select the background
 						draw_window(&windows[shellcontext->idwindow_selected], shellcontext, false, false);
-						shellcontext->idwindow_selected = 0;
-						bring_to_front(windows, i);
-
+						shellcontext->idwindow_selected = DESKTOP;
 						full_redraw = true;
-						break;
 					}
 				}
-				if (cursoronbg && shellcontext->idwindow_selected != DESKTOP) { // If no window under cursor, select the background
-					draw_window(&windows[shellcontext->idwindow_selected], shellcontext, false, false);
-					shellcontext->idwindow_selected = DESKTOP;
-					full_redraw = true;
-				}
-			}
 
-			if (selwindow.bordered) {
-				if (boundbox_titlebar_min) {
-					selwindow.minimized = true;
-					shellcontext->idwindow_selected = DESKTOP;
-					full_redraw = true;
-				} else if (boundbox_titlebar_max) {
-					set_fullscreen_mode(&selwindow, !selwindow.fullscreen);
-					full_redraw = true;
-				} else if (boundbox_titlebar_close) {
-					selwindow.active = false;
-					full_redraw = true;
-				} else if (boundbox_titlebar_full && !selwindow.fullscreen) {
-					dragging_window = true;
+				if (selwindow.bordered) {
+					if (boundbox_titlebar_min) {
+						selwindow.minimized = true;
+						shellcontext->idwindow_selected = DESKTOP;
+						full_redraw = true;
+					} else if (boundbox_titlebar_max) {
+						set_fullscreen_mode(&selwindow, !selwindow.fullscreen);
+						full_redraw = true;
+					} else if (boundbox_titlebar_close) {
+						close_window(&selwindow);
+						full_redraw = true;
+					} else if (boundbox_titlebar_full && !selwindow.fullscreen) {
+						dragging_window = true;
+						cx_at_drago = shellcontext->cursorx;
+						cy_at_drago = shellcontext->cursory;
+					}
+				}
+
+				if (boundbox_resizecorner && selwindow.resizable && !selwindow.fullscreen) {
+					resizing_window = true;
 					cx_at_drago = shellcontext->cursorx;
 					cy_at_drago = shellcontext->cursory;
 				}
-			}
-
-			if (boundbox_resizecorner && selwindow.resizable && !selwindow.fullscreen) {
-				resizing_window = true;
-				cx_at_drago = shellcontext->cursorx;
-				cy_at_drago = shellcontext->cursory;
-			}
 
 			}
 
