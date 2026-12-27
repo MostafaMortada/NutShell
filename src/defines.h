@@ -5,12 +5,13 @@
 
 #include <stdbool.h>
 #include <stdint.h>
-#include "ui.h"
-#include "gfx/include/gfx.h"
+#include "gfx/include/gfx.h" // Yes kinda shit move to include this in defines.h of all places but most files use *something* from this header and so it goes here :>
+
+#define APPNAME ("NutShell")
+#define VERSION ("261217-beta")
 
 #define U8(str) ((const uint8_t *)(str))
 
-#define cursor_in_rect(x, y, w, h) (point_in_rect(shellcontext->cursorx, shellcontext->cursory, (x), (y), (w), (h)))
 #define print_centered(message, y) gfx_PrintStringXY(message, (GFX_LCD_WIDTH - gfx_GetStringWidth(message)) / 2, y)
 
 // TODO: Replace all instances of selwindow with win0 because they are almost identical and it's redundant to have them both

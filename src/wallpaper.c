@@ -6,6 +6,7 @@
 #include <fileioc.h>
 #include <sys/lcd.h>
 #include <graphx.h>
+#include <keypadc.h>
 #include <string.h>
 
 void fullscreenerr(char *message) {

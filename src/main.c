@@ -24,6 +24,10 @@ struct filename_t namelist_appvar[256];
 uint8_t namelistsize_appvar = 0;
 
 int runshell(void *data, int retval) {
+	printf((char*)data);
+	while (kb_AnyKey());
+	while (!kb_AnyKey());
+	while (kb_AnyKey());
 
 	{
 		void *search_pos = NULL;
@@ -99,5 +103,5 @@ int runshell(void *data, int retval) {
 }
 
 int main(void) {
-	return runshell(NULL, 0);
+	return runshell("Start", 0);
 }

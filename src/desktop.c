@@ -11,7 +11,8 @@
 #include <string.h>
 #include "defines.h"
 #include "font.h"
-#include "ui.h"
+#include "utils.h"
+#include "ui.h" // Currently unused
 #include "window.h"
 #include "wallpaper.h"
 #include "pista/include/scripts.h"
@@ -126,7 +127,7 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 			shellcontext->cursorx = shellcontext->cursorx < minx ? minx : shellcontext->cursorx > 319 ? 319 : shellcontext->cursorx;
 			shellcontext->cursory = shellcontext->cursory < miny ? miny : shellcontext->cursory > 239 ? 239 : shellcontext->cursory;
 		}
-		if ((frame - 1) & 0x20 == 0) {
+		if (((frame - 1) & 0x20) == 0) {
 			shellcontext->prev_mousedown_slowtimer = shellcontext->mousedown;
 			shellcontext->prev_mousedown2_slowtimer = shellcontext->mousedown2;
 		}
@@ -351,6 +352,12 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 				}
 			}
 			if (full_redraw) continue;
+
+			gfx_SetTextFGColor(COL_BLACK);
+			gfx_SetTextBGColor(COL_WHITE);
+			gfx_SetTextTransparentColor(COL_TRANS);
+			gfx_PrintStringXY(APPNAME, 0, 0);
+			gfx_PrintStringXY(VERSION, 0, 8);
 
 			gfx_BlitBuffer();
 		}

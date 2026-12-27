@@ -61,6 +61,7 @@ void bring_to_front(struct window_t *windows, int index);
 
 bool set_fullscreen_mode(struct window_t *window, bool fullscreen);
 
+// Previously I was just doing window.active=false; but now there's some actual cleanup that needs to be done
 void close_window(struct window_t *window);
 
 // Returns the height of the titlebar.

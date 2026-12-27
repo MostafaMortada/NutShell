@@ -8,7 +8,8 @@
 #include <keypadc.h>
 #include <fileioc.h>
 #include <ti/vars.h>
-#include "ui.h"
+#include "ui.h" // Currently unused
+#include "utils.h"
 
 static const gfx_sprite_t * const icons[] = {
 	NULL,
@@ -83,7 +84,7 @@ int new_window(struct window_t *windows, const char *title, uint8_t type, int wi
 					window->icon = ico_sysmon;
 					break;
 				case WINDOW_TYPE_VBSCRIPT:
-					window->icon = ico_monokuma;
+					window->icon = ico_monokuma; // Voblit's pfp is Monokuma which is why this is here
 					break;
 				default:
 					break;
@@ -480,13 +481,11 @@ int exec_fileman(struct window_t *window, struct context_t *shellcontext, bool s
 						switch (files[j].type) {
 							case OS_TYPE_PROT_PRGM:
 							case OS_TYPE_PRGM: {
-								/* TODO: Uncomment this when the CE toolchain adds callback support for apps
-								   I guess for now you can't run programs :c */
-#if 0
-								static const char msg[] = "Hey!"; // Test message
+								// Okay so toolchain v16 is coming out in a few days and this function below will finally work
+								// The nightly seems to be working fine
+								static const char msg[] = "Hey!";
 								gfx_End();
 								os_RunPrgm(files[j].name, (void*)msg, sizeof msg, runshell);
-#endif
 								break;
 							}
 							default:

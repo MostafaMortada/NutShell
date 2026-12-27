@@ -1,8 +1,11 @@
 /* pistadefines.h */
 
+// PistaScript tokens
+
 #ifndef PISTADEFINES_H
 #define PISTADEFINES_H
 
+/* COMMANDS */
 #define PS_SETWINDOWDIM    1
 #define PS_ICON            2
 #define PS_TEXT            3
@@ -27,10 +30,14 @@
 #define PS_CLOSEWINDOW     27
 #define PS_WINDOWTOMOUSE   28
 #define PS_END             255
+
+/* ARGUMENTS FOR PS_SETWINDOWOPTION */
 #define PS_BORDERED        0
 #define PS_FULLSCREEN      1
 #define PS_RESIZABLE       2
 #define PS_ACTIVE          3
+
+/* BOOLEANS */
 #define PS_FALSE           0
 #define PS_TRUE            1
 #define PS_NO              0
