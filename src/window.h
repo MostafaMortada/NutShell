@@ -44,6 +44,7 @@ struct window_t {
 	const uint8_t *rodata;
 	int rodataoffset;
 	void *userdata;
+	int userdata_size;
 };
 
 int smallest_available_pid(struct window_t *windows);

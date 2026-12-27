@@ -8,7 +8,9 @@
 #include "gfx/include/gfx.h" // Yes kinda shit move to include this in defines.h of all places but most files use *something* from this header and so it goes here :>
 
 #define APPNAME ("NutShell")
-#define VERSION ("261217-beta")
+#define VERSION ("261217-beta-2")
+
+#define SAVEDATA_FILENAME ("NutShTmp")
 
 #define U8(str) ((const uint8_t *)(str))
 
@@ -95,6 +97,7 @@ struct filename_t {
 };
 
 // Global filename arrays
+// I should probably move these to filesystem.h or something
 extern struct filename_t namelist_prgm[256];
 extern uint8_t namelistsize_prgm;
 extern struct filename_t namelist_appvar[256];

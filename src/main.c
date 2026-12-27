@@ -10,7 +10,7 @@
 #include <string.h>
 #include "defines.h"
 #include "font.h"
-#include "ui.h"
+#include "utils.h"
 #include "window.h"
 #include "wallpaper.h"
 #include "pista/include/scripts.h"
@@ -24,10 +24,12 @@ struct filename_t namelist_appvar[256];
 uint8_t namelistsize_appvar = 0;
 
 int runshell(void *data, int retval) {
+#if 0
 	printf((char*)data);
 	while (kb_AnyKey());
 	while (!kb_AnyKey());
 	while (kb_AnyKey());
+#endif
 
 	{
 		void *search_pos = NULL;
@@ -90,9 +92,14 @@ int runshell(void *data, int retval) {
 	new_window(windows, "File Manager", WINDOW_TYPE_FILEMAN, 240, 100);
 	new_window(windows, "System Monitor", WINDOW_TYPE_SYSMON, 200, 40);
 
-	while (kb_AnyKey());
+	load_shell_data(&shellcontext, windows);
+//	while (kb_AnyKey());
 
 	desktop(windows, &shellcontext);
+
+	for (int i = 0; i < MAX_WINDOW_NUM; i++) {
+		free(windows[i].userdata);
+	}
 
 	gfx_End();
 	while (kb_AnyKey());

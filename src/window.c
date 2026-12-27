@@ -67,6 +67,7 @@ int new_window(struct window_t *windows, const char *title, uint8_t type, int wi
 			window->rodata = NULL;
 			window->rodataoffset = 0;
 			window->userdata = NULL;
+			window->userdata_size = 0;
 			window->bordered = true;
 			window->minimized = false;
 			window->fullscreen = false;
@@ -79,6 +80,9 @@ int new_window(struct window_t *windows, const char *title, uint8_t type, int wi
 					break;
 				case WINDOW_TYPE_FILEMAN:
 					window->icon = ico_fileman;
+					window->userdata = calloc(8, sizeof(uint24_t));
+					((uint24_t*)window->userdata)[1] = (uint24_t)windows; // This literally only exists so that I can save window state to appvar before executing a program and I hate that I am doing this but I do NOT want to make windows[] a global because that will be more pain than it is worth
+					window->userdata_size = 8 * sizeof(uint24_t);
 					break;
 				case WINDOW_TYPE_SYSMON:
 					window->icon = ico_sysmon;
@@ -144,6 +148,8 @@ bool set_fullscreen_mode(struct window_t *window, bool fullscreen) {
 void close_window(struct window_t *window) {
 	if (!window->active) return;
 	free(window->userdata);
+	window->userdata = NULL;
+	window->userdata_size = 0;
 	window->active = false;
 	return;
 }
@@ -467,7 +473,7 @@ int exec_fileman(struct window_t *window, struct context_t *shellcontext, bool s
 		}
 
 		// Yes, this code draws graphics whether or not draw_contents is set
-		uint8_t buf = gfx_GetDraw();
+		//uint8_t buf = gfx_GetDraw();
 		//gfx_SetDrawScreen();
 		if (file_count != 0 && files) {
 			int cx = xmin;
@@ -483,6 +489,7 @@ int exec_fileman(struct window_t *window, struct context_t *shellcontext, bool s
 							case OS_TYPE_PRGM: {
 								// Okay so toolchain v16 is coming out in a few days and this function below will finally work
 								// The nightly seems to be working fine
+								save_shell_data(shellcontext, (struct window_t*)((uint24_t*)window->userdata)[1]);
 								static const char msg[] = "Hey!";
 								gfx_End();
 								os_RunPrgm(files[j].name, (void*)msg, sizeof msg, runshell);

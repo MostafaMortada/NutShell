@@ -39,6 +39,7 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 
 	// A bunch of debug stuff
 
+#if 0
 	gfx_SetDrawScreen();
 	gfx_FillScreen(COL_WHITE);
 	gfx_SetTextFGColor(COL_BLACK);
@@ -59,6 +60,8 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 
 	while (kb_AnyKey());
 	while (!kb_AnyKey());
+#endif
+
 	while (kb_AnyKey());
 
 	for(;;) {
