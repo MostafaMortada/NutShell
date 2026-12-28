@@ -6,7 +6,11 @@ More detailed description coming soon
 
 ## Smol disclaimer
 
-**NO AI WAS USED IN THE MAKING OF THIS SHELL**
+**NO AI WAS USED IN THE MAKING OF THIS SHELL AT ALL!!!!**
+
+## ANOTHER DISCLAIMER
+
+**RUN THIS SHELL AT YOUR OWN RISK, IT HAS A RISK OF CRASHING! IF YOU ENCOUNTER ANY BUG OR CRASH PLEASE CREATE AN ISSUE ON GITHUB OR REPORT IT TO THE FORUM TOPIC ON [CEMETECH](https://ceme.tech/t21598/).**
 
 ## Installation
 
@@ -21,7 +25,8 @@ A lot of these keybinds are temporary and may change later.
 |     Key     |        Action         |
 | ----------- | --------------------- |
 | Arrow keys  | Move mouse cursor
-| 2nd / enter | Click mouse cursor
+| 2nd / enter | Left-click mouse cursor
+| Alpha / (-) | Right-click mouse cursor
 | clear       | Close selected window
 | window      | Wallpaper selection menu
 | graph       | Quit shell
