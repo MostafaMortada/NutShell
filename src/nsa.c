@@ -14,7 +14,7 @@ void nsa_PutS(struct window_t *window, char *str) {
 	int ix = gfx_GetTextX();
 	int lb = window->y + (window->bordered ? WINTITLE_HEIGHT : 0) + window->height;
 	do {
-		if (gfx_GetTextX() + gfx_GetCharWidth(str[i]) > window->width + window->x || str[i] == '\n') {
+		if (gfx_GetTextX() + gfx_GetCharWidth(str[i]) + 4 > window->width + window->x || str[i] == '\n') {
 			gfx_SetTextXY(ix, gfx_GetTextY() + 10);
 		}
 		if (gfx_GetTextY() + 10 > lb) break;
