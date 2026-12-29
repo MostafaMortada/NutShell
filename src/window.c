@@ -2,7 +2,7 @@
 
 #include "window.h"
 #include "defines.h"
-//#include "asm/asm_utils.h"
+#include "asm/asm_utils.h"
 #include <string.h>
 #include <graphx.h>
 #include <keypadc.h>
@@ -68,6 +68,7 @@ int new_window(struct window_t *windows, const char *title, uint8_t type, int wi
 			window->rodataoffset = 0;
 			window->userdata = NULL;
 			window->userdata_size = 0;
+			window->asm_program = NULL;
 			window->bordered = true;
 			window->minimized = false;
 			window->fullscreen = false;
@@ -77,6 +78,8 @@ int new_window(struct window_t *windows, const char *title, uint8_t type, int wi
 			switch (type) {
 				case WINDOW_TYPE_PISTA:
 					window->icon = ico_pistachio;
+					window->userdata = calloc(64, 1);
+					window->userdata_size = 64;
 					break;
 				case WINDOW_TYPE_FILEMAN:
 					window->icon = ico_fileman;
@@ -90,6 +93,14 @@ int new_window(struct window_t *windows, const char *title, uint8_t type, int wi
 				case WINDOW_TYPE_VBSCRIPT:
 					window->icon = ico_monokuma; // Voblit's pfp is Monokuma which is why this is here
 					break;
+				case WINDOW_TYPE_ASM: {
+					window->icon = ico_file_bin;
+					uint8_t handle = ti_Open(title, "r");
+					if (handle == 0) break;
+					window->asm_program = load_asm_program(ti_GetDataPtr(handle));
+					ti_Close(handle);
+					break;
+				}
 				default:
 					break;
 			}
@@ -151,6 +162,11 @@ void close_window(struct window_t *window) {
 	window->userdata = NULL;
 	window->userdata_size = 0;
 	window->active = false;
+	if (window->asm_program) {
+		free(window->asm_program->allocation);
+		free(window->asm_program);
+		window->asm_program = NULL;
+	}
 	return;
 }
 
@@ -239,6 +255,23 @@ bool draw_window(struct window_t *window, struct context_t *shellcontext, bool s
 		case WINDOW_TYPE_SYSMON:
 			outflag = exec_sysmon(window, shellcontext, selected, draw_contents);
 			break;
+		case WINDOW_TYPE_VBSCRIPT:
+			break;
+		case WINDOW_TYPE_ASM:
+			if (window->asm_program) {
+				if (window->asm_program->allocation) {
+					asm_enter_ns_asm_prgm(window->asm_program->entry, window, (selected?1<<0:0) | (draw_contents?1<<1:0));
+#if 0
+					if (draw_contents) {
+						gfx_SetTextFGColor(COL_BLACK);
+						gfx_SetTextBGColor(COL_WHITE);
+						gfx_SetTextTransparentColor(COL_TRANS);
+						gfx_SetTextXY(window->x, window->y - 10);
+						gfx_PrintUInt((uint24_t)window->asm_program->entry, 8);
+					}
+#endif
+				}
+			}
 		default:
 			break;
 	}
@@ -347,6 +380,7 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 					cy = window->rodata[i + 3];
 					i += 3;
 					break;
+				//case PS_DRAWRECTANGLE:
 				case PS_DRAWBUTTON:
 					gfx_SetColor(COL_GRAY);
 					if (draw_contents)

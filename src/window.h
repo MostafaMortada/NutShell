@@ -19,6 +19,7 @@
 #define WINDOW_TYPE_FILEMAN  2
 #define WINDOW_TYPE_SYSMON   3
 #define WINDOW_TYPE_VBSCRIPT 4
+#define WINDOW_TYPE_ASM      5
 
 // Bitmasks for return value of the exec_* functions.
 #define EXEC_OUTFLAG_FULLREDRAW (1<<0) // If set, window has requested a full screen redraw.
@@ -45,6 +46,13 @@ struct window_t {
 	int rodataoffset;
 	void *userdata;
 	int userdata_size;
+	struct program_t *asm_program;
+};
+
+struct program_t { // For assembly programs and such
+	void *allocation;
+	void *entry;
+	uint24_t prog_size;
 };
 
 int smallest_available_pid(struct window_t *windows);
@@ -90,7 +98,7 @@ int exec_fileman    (struct window_t *window, struct context_t *shellcontext, bo
 // System monitor
 int exec_sysmon     (struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents);
 
-// Visual Basic Script interpreter. This is gonna be written by Voblit.
+// Visual Basic Script interpreter entry point. This is gonna be written by Voblit.
 // Source code is pointed to by window->rodata.
 // Function has no definition *yet*, it is only declared.
 int exec_vbscript   (struct window_t *window, struct context_t *shellcontext, bool selected, bool draw_contents);

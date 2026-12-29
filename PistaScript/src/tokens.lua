@@ -1,34 +1,57 @@
 return {
 	-- Commands
-	END = 0xFF,
-	SETWINDOWDIM = 1,
-	ICON = 2,
-	TEXT = 3,
+	END = 0xFF,					-- No args
+	SETWINDOWDIM = 1,			-- uint16 width, uint8 height
+	ICON = 2,					-- uint8 index
+	TEXT = 3,					-- "string" null
 --	ENDTEXT = 4,
-	BOLD = 5,
-	ITAL = 6,
-	ULINE = 7,
-	BACKSPACE = 8, -- Does nothing
-	TAB = 9,
-	BR = 10,
-	CURSOR = 11,
-	BOUNDBOX = 12,
-	SPRITE = 13,
-	SETVAR = 14,
-	BUTTON = 15,
-	ENDBUTTON = 16,
-	DRAWBUTTON = 17,
-	MAIN = 18,
-	SETWINDOWTITLE = 19,
-	CENTERWINDOW = 20,
-	IF = 21,
+	BOLD = 5,					-- No args
+	ITAL = 6,					-- No args
+	ULINE = 7,					-- No args
+	BACKSPACE = 8,				-- Does nothing
+	TAB = 9,					-- No args
+	BR = 10,					-- No args
+	CURSOR = 11,				-- No args
+	BOUNDBOX = 12,				-- No args - uses the values in RX, RY, RW, RH
+	LOADNUM = 13,				-- uint8 varindex, uint16 value
+	COPY = 14,					-- uint8 destvar, uint8 srcvar
+	BUTTON = 15,				-- No args - uses the values in RX, RY, RW, RH
+	ENDBUTTON = 16,				-- No args
+	DRAWBUTTON = 17,			-- No args - uses the values in RX, RY, RW, RH
+	DRAWRECTANGLE = 17,			-- Identical to DRAWBUTTON
+	SETEXECUTIONPOINT = 18,		-- No args
+	SETWINDOWTITLE = 19,		-- "string" NULL	*don't use a string longer than 32 characters, including the NULL
+	CENTERWINDOW = 20,			-- No args
+	IF = 21,					-- uint8 var1, uint8 CONDITION, uint8 var2		*see tokens relating to IF below
 	ENDIF = 22,
-	GOSECTION = 23,
-	SECTION = 24,
-	SETWINDOWOPTION = 25,
-	CLOSEIFUNFOCUSED = 26,
-	CLOSEWINDOW = 27,
-	WINDOWTOMOUSE = 28,
+	GOSECTION = 23,				-- uint8 n
+	SECTION = 24,				-- uint8 n
+	SETWINDOWOPTION = 25,		-- uint8 option, uint8 bool
+	CLOSEIFUNFOCUSED = 26,		-- No args
+	CLOSEWINDOW = 27,			-- No args
+	WINDOWTOMOUSE = 28,			-- No args
+	GETATTRIBUTE = 29,			-- uint8 attribute, uint8 destvar
+	ADD = 30,					-- uint8 var1, uint8 var2, uint8 addcarry
+	SUB = 31,					-- uint8 var1, uint8 var2, uint8 subcarry
+	-- 32 is space
+
+	-- Options for IF
+	EQUALS = 1,
+	["="] = 1,
+	GREATERTHAN = 2,
+	[">"] = 2,
+	GREATERTHANEQUALS = 3,
+	[">="] = 3,
+	LESSTHAN = 4,
+	["<"] = 4,
+	LESSTHANEQUALS = 5,
+	["<="] = 5,
+	NOTEQUALS = 6,
+	["!="] = 6,
+
+	-- Options for ADD and SUB
+	NOCARRY = 0,
+	CARRY = 1,
 
 	-- SETWINDOWOPTION options
 	BORDERED = 0,
@@ -36,6 +59,7 @@ return {
 	RESIZABLE = 2,
 	ACTIVE = 3,
 
+	-- Booleans
 	FALSE = 0,
 	TRUE = 1,
 	NO = 0,
@@ -47,6 +71,32 @@ return {
 	XMAX = 2,
 	YMIN = 3,
 	YMAX = 4,
+
+
+	-- special variable indices
+	RX = 10,
+	RY = 11,
+	RW = 12,
+	RH = 13,
+
+	NULL = 0,
+
+	-- TI-OS colors
+	BLUE     = 10,
+	RED      = 11,
+	BLACK    = 12,
+	MAGENTA  = 13,
+	GREEN    = 14,
+	ORANGE   = 15,
+	BROWN    = 16,
+	NAVY     = 17,
+	LTBLUE   = 18,
+	YELLOW   = 19,
+	WHITE    = 20,
+	LTGRAY   = 21,
+	MEDGRAY  = 22,
+	GRAY     = 23,
+	DARKGRAY = 24,
 
 	-- Icon indices! PLEASE KEEP THIS SYNCED WITH THE icons[] ARRAY IN src/window.c
 	ico_info        = 1,

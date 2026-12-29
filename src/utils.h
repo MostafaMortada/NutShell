@@ -16,6 +16,8 @@ struct bounds_t {
 	int height;
 };
 
+struct program_t *load_asm_program(void *src);
+
 void save_shell_data(struct context_t *shellcontext, struct window_t *windows);
 void load_shell_data(struct context_t *shellcontext, struct window_t *windows);
 

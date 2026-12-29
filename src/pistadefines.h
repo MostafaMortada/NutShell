@@ -18,6 +18,7 @@
 #define PS_BUTTON          15
 #define PS_ENDBUTTON       16
 #define PS_DRAWBUTTON      17
+#define PS_DRAWRECTANGLE   17 // Yes these two are identical
 #define PS_MAIN            18
 #define PS_SETWINDOWTITLE  19
 #define PS_CENTERWINDOW    20

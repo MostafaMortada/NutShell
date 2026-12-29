@@ -1,0 +1,19 @@
+Section 0
+	SetWindowTitle "Menu" 0
+	SetWindowDim 64 64
+	SetWindowOption Bordered No
+	SetWindowOption Resizable No
+	WindowToMouse
+
+Section 1
+	CloseIfUnfocused
+	Button 0 0 64 10
+	EndButton
+	Cursor 0 0
+	Text "Open" 0
+	br
+	Text "Cut" 0
+	br
+	Text "Display" 0
+
+End

@@ -60,12 +60,18 @@ end
 i = 1
 while i <= #tbl do
 	--if type(tbl[i]) ~= "string" then
-		if tbl[i] == "CURSOR" or tbl[i] == "DRAWBUTTON" or tbl[i] == "SETWINDOWDIM" then
+--		if tbl[i] == "CURSOR" --[[or tbl[i] == "DRAWBUTTON"]] or tbl[i] == "SETWINDOWDIM" then
+		if tbl[i] == "SETWINDOWDIM" then
 			local t = tbl[i + 1]
 			tbl[i + 1] = math.floor(t / 256)
 			table.insert(tbl, i + 1, t % 256)
 		end
-		if tbl[i] == "BOUNDBOX" or tbl[i] == "BUTTON" then
+		if tbl[i] == "LOADNUM" then
+			local t = tbl[i + 2]
+			tbl[i + 2] = math.floor(t / 256)
+			table.insert(tbl, i + 2, t % 256)
+		end
+--[[		if tbl[i] == "BOUNDBOX" or tbl[i] == "BUTTON" then
 			do
 				local t = tbl[i + 3]
 				tbl[i + 3] = math.floor(t / 256)
@@ -76,7 +82,7 @@ while i <= #tbl do
 				tbl[i + 1] = math.floor(t / 256)
 				table.insert(tbl, i + 1, t % 256)
 			end
-		end
+		end]]
 
 		tbl[i] = tokens[tbl[i]] or tbl[i]
 	--end

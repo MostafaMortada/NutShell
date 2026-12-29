@@ -14,7 +14,10 @@
 
 #define U8(str) ((const uint8_t *)(str))
 
-#define print_centered(message, y) gfx_PrintStringXY(message, (GFX_LCD_WIDTH - gfx_GetStringWidth(message)) / 2, y)
+#define print_centered(message, y) gfx_PrintStringXY(message, (GFX_LCD_WIDTH - gfx_GetStringWidth(message)) / 2, (y))
+
+#define gfx_SetTextX(x) gfx_SetTextXY((x), gfx_GetTextY())
+#define gfx_SetTextY(y) gfx_SetTextXY(gfx_GetTextX(), (y))
 
 // TODO: Replace all instances of selwindow with win0 because they are almost identical and it's redundant to have them both
 #define selwindow (windows[shellcontext->idwindow_selected])
