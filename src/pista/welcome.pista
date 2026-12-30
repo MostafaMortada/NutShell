@@ -1,43 +1,45 @@
-Section 0
+# Small demonstration program
+
+Section Init
 	SetWindowTitle "Welcome!" 0
 	SetWindowDim 270 56
 	CenterWindow
 
-	LoadNum rw 16
-	Copy rh rw
+	Declare var1 16
 
-Section 1
+	Copy RW var1
+	Copy RH RW
+
+Section Sec1
 	SetExecutionPoint
-	LoadNum rx 2
-	LoadNum ry 10
+	LoadNum RX 2
+	LoadNum RY 10
 
 	Button
 		RequestFullRedraw
-		GoSection 2
+		GoSection Sec2
 	EndButton
 
 	DrawButton
 	LoadNum rx 4
 	LoadNum ry 2
 	Cursor
-	Text "Hellosss   " 0
-	LoadNum 0 32
-	If rw > 0
+	Text "Hellosss " 0 # Test comment
+	LoadNum A 32
+	If RW > A
 		Bold Text "Button is wider than 32" 0
 	EndIf
 End
 
-Section 2
+Section Sec2
 	SetExecutionPoint
 	Button
 		RequestFullRedraw
-		LoadNum 0 2
-		Add rw 0 nocarry
-		GoSection 1
+		LoadNum A 2
+		Add RW A NoCarry
+		GoSection Sec1
 	EndButton
 
 	DrawButton
 	Text "This is screen 2" 0
 End
-
-EOF

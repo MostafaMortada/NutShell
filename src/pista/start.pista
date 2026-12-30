@@ -7,14 +7,5 @@ Section 0
 
 Section 1
 	CloseIfUnfocused
-
-	Button 5 10 40 10
-		Cursor 5 40
-		Text "huh?" 0
-	EndButton
 	Bold Text "Start menu" 0
-	br
-	Cursor 5 10
-	DrawButton 40 10
-
 End

@@ -1,6 +1,8 @@
 #!/usr/bin/lua
 
 local tokens = require("PistaScript.src.tokens")
+local vars = {A = 0, RX = 1, RY = 2, RW = 3, RH = 4}
+local sections = {}
 
 function split(str)
 	local out = {}
@@ -13,9 +15,7 @@ function split(str)
 			if out[o] ~= "" then o = o + 1 end
 		elseif str:sub(i, i) == "\"" then
 			if not inquote then out[o] = out[o] .. 'STR::' end
-			--out[o] = out[o] .. '"'
 			inquote = not inquote
-			--if not inquote then o = o + 1 end
 		else
 			out[o] = out[o] .. str:sub(i, i)
 		end
@@ -43,7 +43,9 @@ end
 local plaintext = handle:read("a")
 handle:close()
 
-local tbl = split(plaintext)
+plaintext = plaintext:gsub("#[^\r\n]*", "") -- Removes comments
+
+local tbl = split(plaintext .. " EOF")
 --tbl[#tbl+1] = 0
 --tbl[#tbl+2] = 0
 --tbl[#tbl+3] = 0
@@ -59,42 +61,55 @@ end
 
 i = 1
 while i <= #tbl do
-	--if type(tbl[i]) ~= "string" then
---		if tbl[i] == "CURSOR" --[[or tbl[i] == "DRAWBUTTON"]] or tbl[i] == "SETWINDOWDIM" then
-		if tbl[i] == "SETWINDOWDIM" then
-			local t = tbl[i + 1]
-			tbl[i + 1] = math.floor(t / 256)
-			table.insert(tbl, i + 1, t % 256)
-		end
-		if tbl[i] == "LOADNUM" then
-			local t = tbl[i + 2]
-			tbl[i + 2] = math.floor(t / 256)
-			table.insert(tbl, i + 2, t % 256)
-		end
---[[		if tbl[i] == "BOUNDBOX" or tbl[i] == "BUTTON" then
-			do
-				local t = tbl[i + 3]
-				tbl[i + 3] = math.floor(t / 256)
-				table.insert(tbl, i + 3, t % 256)
+	if tbl[i] == "LOADNUM" or tbl[i] == "DECLARE" then
+		if type(tbl[i+1]) == "string" and tokens[tbl[i+1]] == nil and vars[tbl[i+1]] == nil then
+			local max = 0
+			for k, v in pairs(vars) do
+				if v > max then
+					max = v
+				end
 			end
-			do
-				local t = tbl[i + 1]
-				tbl[i + 1] = math.floor(t / 256)
-				table.insert(tbl, i + 1, t % 256)
-			end
-		end]]
-
-		if tbl[i] == "EOF" then
-			table.insert(tbl, i+1, 255)
-			table.insert(tbl, i+1, 255)
-			table.insert(tbl, i+1, 255)
+			vars[tbl[i+1]] = max + 1
 		end
+	end
+	if tbl[i] == "SECTION" then
+		if type(tbl[i+1]) == "string" and tokens[tbl[i+1]] == nil and sections[tbl[i+1]] == nil then
+			local max = 0
+			for k, v in pairs(sections) do
+				if v > max then
+					max = v
+				end
+			end
+			sections[tbl[i+1]] = max + 1
+		end
+	end
 
-		--io.write(tbl[i], " ")
-
-		tbl[i] = tokens[tbl[i]] or tbl[i]
-	--end
 	i = i + 1
+	--io.stderr:write(tbl[i] or "nil", "\n")
+end
+
+i = 1
+while i <= #tbl do
+	if tbl[i] == "SETWINDOWDIM" then
+		local t = tbl[i + 1]
+		tbl[i + 1] = math.floor(t / 256)
+		table.insert(tbl, i + 1, t % 256)
+	end
+	if tbl[i] == "LOADNUM" or tbl[i] == "DECLARE" then
+		local t = tbl[i + 2]
+		tbl[i + 2] = math.floor(t / 256)
+		table.insert(tbl, i + 2, t % 256)
+	end
+
+	if tbl[i] == "EOF" then
+		table.insert(tbl, i+1, 255)
+		table.insert(tbl, i+1, 255)
+		table.insert(tbl, i+1, 255)
+	end
+
+	tbl[i] = tokens[tbl[i]] or vars[tbl[i]] or sections[tbl[i]] or tbl[i]
+	i = i + 1
+	--io.stderr:write(tbl[i] or "nil", "\n")
 end
 
 for i = 1, #tbl do
@@ -119,7 +134,6 @@ for i = 1, #tbl do
 		end
 	end
 end
---print(table.concat(tbl, " "))
 
 for i = 1, #tbl do
 	--io.stderr:write(i .. " : ")

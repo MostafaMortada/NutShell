@@ -64,10 +64,11 @@
 #define PS_NO              0
 #define PS_YES             1
 
-#define PS_VAR_RX 10
-#define PS_VAR_RY 11
-#define PS_VAR_RW 12
-#define PS_VAR_RH 13
+#define PS_VAR_A 0
+#define PS_VAR_RX 1
+#define PS_VAR_RY 2
+#define PS_VAR_RW 3
+#define PS_VAR_RH 4
 
 #define PS_NULL                 0
 

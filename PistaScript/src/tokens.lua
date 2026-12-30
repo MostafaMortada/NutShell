@@ -14,6 +14,7 @@ return {
 	CURSOR = 11,				-- No args
 	BOUNDBOX = 12,				-- No args - uses the values in RX, RY, RW, RH
 	LOADNUM = 13,				-- uint8 varindex, uint16 value
+	DECLARE = 13,				-- Same as loadnum, just there for prettiness
 	COPY = 14,					-- uint8 destvar, uint8 srcvar
 	BUTTON = 15,				-- No args - uses the values in RX, RY, RW, RH
 	ENDBUTTON = 16,				-- No args
@@ -76,10 +77,11 @@ return {
 
 
 	-- special variable indices
-	RX = 10,
-	RY = 11,
-	RW = 12,
-	RH = 13,
+	A = 0, -- Temporary storage
+	RX = 1,
+	RY = 2,
+	RW = 3,
+	RH = 4,
 
 	NULL = 0,
 

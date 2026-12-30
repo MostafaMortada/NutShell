@@ -7,12 +7,17 @@ Section 0
 
 Section 1
 	CloseIfUnfocused
-	Button 0 0 64 10
+	LoadNum RX 0
+	LoadNum RY 0
+	LoadNum RW 64
+	LoadNum RH 10
+	Button
 	EndButton
-	Cursor 0 0
-	Text "Create New" 0
+
+	Cursor
+	Text "Open" 0
 	br
-	Text "Icons" 0
+	Text "Cut" 0
 	br
 	Text "Display" 0
 
