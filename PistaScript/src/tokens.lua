@@ -34,6 +34,7 @@ return {
 	ADD = 30,					-- uint8 var1, uint8 var2, uint8 addcarry
 	SUB = 31,					-- uint8 var1, uint8 var2, uint8 subcarry
 	-- 32 is space
+	EOF = 0xFF,					-- END END END END
 
 	-- Options for IF
 	EQUALS = 1,

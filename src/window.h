@@ -9,6 +9,8 @@
 #include <graphx.h>
 #include "pistadefines.h"
 
+#define NUMOFVARS_PISTA 32
+
 #define WINDOW_TITLE_STR_SIZE 32
 
 #define blank_window(windows) (new_window(windows, "Untitled", 0, 64, 64))

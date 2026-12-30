@@ -78,8 +78,8 @@ int new_window(struct window_t *windows, const char *title, uint8_t type, int wi
 			switch (type) {
 				case WINDOW_TYPE_PISTA:
 					window->icon = ico_pistachio;
-					window->userdata = calloc(64, 1);
-					window->userdata_size = 64;
+					window->userdata = calloc(NUMOFVARS_PISTA, 2);
+					window->userdata_size = NUMOFVARS_PISTA * 2;
 					break;
 				case WINDOW_TYPE_FILEMAN:
 					window->icon = ico_fileman;
@@ -308,30 +308,74 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 	gfx_SetTextBGColor(COL_TRANS);
 	gfx_SetTextTransparentColor(COL_TRANS);
 
-	int i = window->rodataoffset;
+	uint16_t *var = (uint16_t*)window->userdata;
+
+//	static uint24_t stack[32];
+//	int sp = 0;
+	int depth = 0;
+
+	bool execute = true;
+	int start_token = -1;
+	int target_depth = -1;
+
+	bool carry = false;
+
+	uint24_t i = window->rodataoffset;
 	gfx_SetClipRegion(0, 0, 320, 240);
 	for (;;) {
 		if (window->rodata[i] == PS_END) {
 			break;
 		} else {
-			gfx_SetTextXY(wx + bbx + cx, wy + bby + cy);
-			gfx_SetClipRegion(wx + bbx, wy + bby, wx + bbx + bbw, wy + bby + bbh);
-			gfx_SetTextFGColor(draw_contents ? COL_BLACK : COL_TRANS);
+			if (execute) {
+				gfx_SetTextXY(wx + bbx + cx, wy + bby + cy);
+				gfx_SetClipRegion(wx + bbx, wy + bby, wx + bbx + bbw, wy + bby + bbh);
+				gfx_SetTextFGColor(draw_contents ? COL_BLACK : COL_TRANS);
+			}
 			switch (window->rodata[i]) {
 				case PS_SECTION:
-					window->rodataoffset = i;
 					i++;
 					break;
+				case PS_GOSECTION:
+					if (execute) {
+						int j = 0;
+						for (;;) {
+							if (window->rodata[j] == PS_SECTION && window->rodata[j+1] == window->rodata[i+1]) {
+								i = j;
+								depth = 0;
+								start_token = -1;
+								target_depth = -1;
+								break;
+							}
+							if (((uint32_t*)(window->rodata+j))[0] == 0xFFFFFFFF) break; // Four END tokens in a row to signify EOF
+							j++;
+						}
+					}
+					i++;
+					break;
+				case PS_SETEXECUTIONPOINT:
+					if (execute) window->rodataoffset = i;
+					break;
+				case PS_LOADNUM:
+					if (execute) var[window->rodata[i+1]] = window->rodata[i+2] + (window->rodata[i+3]<<8);
+					i += 3;
+					break;
+				case PS_COPY:
+					if (execute) var[window->rodata[i+1]] = var[window->rodata[i+2]];
+					i += 2;
+					break;
 				case PS_SETWINDOWDIM:
-					window->width = window->rodata[i + 1] + window->rodata[i + 2] * 256;
-					window->height = window->rodata[i + 3];
+					if (execute) {
+						window->width = window->rodata[i + 1] + window->rodata[i + 2] * 256;
+						window->height = window->rodata[i + 3];
+					}
 					i += 3;
 					break;
 				case PS_SETWINDOWTITLE:
-					strcpy(window->title, (char*)(window->rodata + i + 1));
-					i += strlen(window->title) + 1;
+					if (execute) strcpy(window->title, (char*)(window->rodata + i + 1));
+					i += strlen((char*)(window->rodata + i + 1)) + 1;
 					break;
 				case PS_SETWINDOWOPTION: {
+					if (execute) {
 					switch (window->rodata[i+1]) {
 						case PS_BORDERED:
 							window->bordered = window->rodata[i+2] != PS_FALSE;
@@ -349,56 +393,98 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 						default:
 							break;
 					}
+					}
 					i += 2;
 					break;
 				}
 				case PS_CENTERWINDOW:
-					window->x = (GFX_LCD_WIDTH - window->width) / 2;
-					window->y = (GFX_LCD_HEIGHT - TASKBAR_HEIGHT - TASKBAR_MARGIN - WINTITLE_HEIGHT - window->height) / 2;
+					if (execute) {
+						window->x = (GFX_LCD_WIDTH - window->width) / 2;
+						window->y = (GFX_LCD_HEIGHT - TASKBAR_HEIGHT - TASKBAR_MARGIN - WINTITLE_HEIGHT - window->height) / 2;
+					}
 					break;
 				case PS_CLOSEIFUNFOCUSED:
 					if (selected) break; // Only continues if window is not selected, and then the window is closed
 				case PS_CLOSEWINDOW:
-					if (window->rodata[i+2] == PS_FALSE) close_window(window);
-					outflag |= EXEC_OUTFLAG_FULLREDRAW;
+					if (execute) {
+						close_window(window);
+						outflag |= EXEC_OUTFLAG_FULLREDRAW;
+					}
 					break;
 				case PS_WINDOWTOMOUSE:
-					window->x = shellcontext->cursorx;
-					window->y = shellcontext->cursory;
+					if (execute) {
+						window->x = shellcontext->cursorx;
+						window->y = shellcontext->cursory;
+					}
 					break;
 				case PS_ICON:
 					i++;
-					int index = (int)(window->rodata[i]);
-					if (index < 1 || index >= sizeof(icons)/sizeof(icons[1])) break;
-					const gfx_sprite_t *icon = icons[index];
-					if (!icon) break;
-					if (draw_contents) gfx_TransparentSprite(icon, gfx_GetTextX(), gfx_GetTextY());
-					cx += icon->width;
+					if (execute) {
+						int index = (int)(window->rodata[i]);
+						if (index < 1 || index >= sizeof(icons)/sizeof(icons[0])) break;
+						const gfx_sprite_t *icon = icons[index];
+						if (!icon) break;
+						if (draw_contents) gfx_TransparentSprite(icon, gfx_GetTextX(), gfx_GetTextY());
+						cx += icon->width;
+					}
 					break;
 				case PS_CURSOR:
-					cx = window->rodata[i + 1] + window->rodata[i + 2] * 256;
-					cy = window->rodata[i + 3];
-					i += 3;
+					if (execute) {
+						cx = var[window->rodata[i+1]];
+						cy = var[window->rodata[i+2]];
+					}
+					i += 2;
 					break;
 				//case PS_DRAWRECTANGLE:
 				case PS_DRAWBUTTON:
-					gfx_SetColor(COL_GRAY);
-					if (draw_contents)
-					gfx_Rectangle(gfx_GetTextX(), gfx_GetTextY(), window->rodata[i + 1] + window->rodata[i + 2] * 256, window->rodata[i + 3]);
+					if (execute) {
+						gfx_SetColor(COL_GRAY);
+						if (draw_contents)
+						gfx_Rectangle(var[PS_VAR_RX], var[PS_VAR_RY], var[PS_VAR_RW], var[PS_VAR_RH]);
+					}
 					i += 3;
 					break;
 				case PS_BUTTON: {
-					int bx = wx + bbx + window->rodata[i + 1] + window->rodata[i + 2] * 256;
-					int by = wy + bby + window->rodata[i + 3];
-					int bw = window->rodata[i + 4] + window->rodata[i + 5] * 256;
-					int bh = window->rodata[i + 6];
-					i += 6;
-					if (selected && cursor_in_rect(bx, by, bw, bh) && shellcontext->mousedown && !shellcontext->prev_mousedown_slowtimer) break;
-					do {
-						i++;
-					} while (window->rodata[i] != PS_ENDBUTTON);
+					if (execute) {
+						int bx = wx + bbx + var[PS_VAR_RX];
+						int by = wy + bby + var[PS_VAR_RY];
+						int bw = var[PS_VAR_RW];
+						int bh = var[PS_VAR_RH];
+						if (selected && cursor_in_rect(bx, by, bw, bh) && shellcontext->mousedown && !shellcontext->prev_mousedown_slowtimer) break;
+						execute = false;
+						start_token = PS_BUTTON;
+						target_depth = depth;
+					}
+					depth++;
 					break;
 				}
+				case PS_ENDBUTTON:
+					depth--;
+					if (!execute && start_token == PS_BUTTON && depth == target_depth) execute = true;
+					break;
+				case PS_IF:
+					if (execute) {
+						uint16_t v1 = var[window->rodata[i+1]];
+						uint16_t v2 = var[window->rodata[i+3]];
+						uint8_t oper = window->rodata[i+2];
+						if (
+							(v1 == v2 && oper == PS_CMP_EQU    ) ||
+							(v1 >  v2 && oper == PS_CMP_GR     ) ||
+							(v1 >= v2 && oper == PS_CMP_GREQU  ) ||
+							(v1 <  v2 && oper == PS_CMP_LESS   ) ||
+							(v1 <= v2 && oper == PS_CMP_LESSEQU) ||
+							(v1 != v2 && oper == PS_CMP_NEQU   )
+						) break;
+						execute = false;
+						start_token = PS_IF;
+						target_depth = depth;
+					}
+					depth++;
+					break;
+				case PS_ENDIF:
+					depth--;
+					if (!execute && start_token == PS_IF && depth == target_depth) execute = true;
+					break;
 				case PS_BR:
 					cx = 0;
 					cy += 10;
@@ -440,13 +526,29 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 					text_uline = false;
 					break;
 				case PS_BOLD:
-					text_bold = !text_bold;
+					if (execute) text_bold = !text_bold;
 					break;
 				case PS_ITAL:
-					text_ital = !text_ital;
+					if (execute) text_ital = !text_ital;
 					break;
 				case PS_ULINE:
-					text_uline = !text_uline;
+					if (execute) text_uline = !text_uline;
+					break;
+				case PS_ADD:
+					if (execute) {
+						uint24_t val = var[window->rodata[i+1]] + var[window->rodata[i+2]] + (carry && window->rodata[i+3] == PS_CARRY ? 1 : 0);
+						carry = val > 0xFFFF;
+						var[window->rodata[i+1]] = (uint16_t)val;
+					}
+					i += 3;
+					break;
+				case PS_SUB:
+					if (execute) {
+						uint24_t val = var[window->rodata[i+1]] - var[window->rodata[i+2]] - (carry && window->rodata[i+3] == PS_CARRY ? 1 : 0);
+						carry = var[window->rodata[i+1]] < var[window->rodata[i+2]] + (carry && window->rodata[i+3] == PS_CARRY ? 1 : 0);
+						var[window->rodata[i+1]] = (uint16_t)val;
+					}
+					i += 3;
 					break;
 				default:
 					break;

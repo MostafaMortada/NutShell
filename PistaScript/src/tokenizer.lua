@@ -84,6 +84,12 @@ while i <= #tbl do
 			end
 		end]]
 
+		if tbl[i] == "EOF" then
+			table.insert(tbl, i, 255)
+			table.insert(tbl, i, 255)
+			table.insert(tbl, i, 255)
+		end
+
 		tbl[i] = tokens[tbl[i]] or tbl[i]
 	--end
 	i = i + 1
