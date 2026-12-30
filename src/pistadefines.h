@@ -38,6 +38,7 @@
 #define PS_ADD               30
 #define PS_SUB               31
 #define PS_END               255
+#define PS_REQUESTFULLREDRAW 130
 
 /* COMPARISON */
 #define PS_CMP_EQU          1

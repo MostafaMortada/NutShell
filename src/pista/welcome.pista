@@ -3,13 +3,41 @@ Section 0
 	SetWindowDim 270 56
 	CenterWindow
 
-Section 1
-	Icon 1
-	Text "This is " 0
-	Bold Text "NutShell." 0
-	Icon 4
-	Icon 5
-	Icon 6
-	uline Text "Some underlining?" 0
+	LoadNum rw 16
+	Copy rh rw
 
+Section 1
+	SetExecutionPoint
+	LoadNum rx 2
+	LoadNum ry 10
+
+	Button
+		RequestFullRedraw
+		GoSection 2
+	EndButton
+
+	DrawButton
+	LoadNum rx 4
+	LoadNum ry 2
+	Cursor
+	Text "Hellosss   " 0
+	LoadNum 0 32
+	If rw > 0
+		Bold Text "Button is wider than 32" 0
+	EndIf
 End
+
+Section 2
+	SetExecutionPoint
+	Button
+		RequestFullRedraw
+		LoadNum 0 2
+		Add rw 0 nocarry
+		GoSection 1
+	EndButton
+
+	DrawButton
+	Text "This is screen 2" 0
+End
+
+EOF

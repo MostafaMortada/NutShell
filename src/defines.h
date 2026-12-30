@@ -8,7 +8,7 @@
 #include "gfx/include/gfx.h" // Yes kinda shit move to include this in defines.h of all places but most files use *something* from this header and so it goes here :>
 
 #define APPNAME ("NutShell")
-#define VERSION ("301217-beta-1")
+#define VERSION ("UNNAMED BETA")
 
 #define SAVEDATA_FILENAME ("NutShTmp")
 

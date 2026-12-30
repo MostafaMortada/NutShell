@@ -320,17 +320,19 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 
 	bool carry = false;
 
+	draw_contents = true;
 	uint24_t i = window->rodataoffset;
 	gfx_SetClipRegion(0, 0, 320, 240);
 	for (;;) {
 		if (window->rodata[i] == PS_END) {
 			break;
 		} else {
-			if (execute) {
+			//if (execute) {
 				gfx_SetTextXY(wx + bbx + cx, wy + bby + cy);
 				gfx_SetClipRegion(wx + bbx, wy + bby, wx + bbx + bbw, wy + bby + bbh);
-				gfx_SetTextFGColor(draw_contents ? COL_BLACK : COL_TRANS);
-			}
+//				gfx_SetTextFGColor(draw_contents ? COL_BLACK : COL_TRANS);
+				gfx_SetTextFGColor(COL_BLACK);
+			//}
 			switch (window->rodata[i]) {
 				case PS_SECTION:
 					i++;
@@ -340,20 +342,25 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 						int j = 0;
 						for (;;) {
 							if (window->rodata[j] == PS_SECTION && window->rodata[j+1] == window->rodata[i+1]) {
-								i = j;
+								i = j - 2;
 								depth = 0;
 								start_token = -1;
 								target_depth = -1;
 								break;
 							}
-							if (((uint32_t*)(window->rodata+j))[0] == 0xFFFFFFFF) break; // Four END tokens in a row to signify EOF
+							if (
+								window->rodata[j] == 0xFF &&
+								window->rodata[j+1] == 0xFF &&
+								window->rodata[j+2] == 0xFF &&
+								window->rodata[j+3] == 0xFF
+							) break; // Four END tokens in a row to signify EOF
 							j++;
 						}
 					}
 					i++;
 					break;
 				case PS_SETEXECUTIONPOINT:
-					if (execute) window->rodataoffset = i;
+					if (execute) window->rodataoffset = i + 1;
 					break;
 				case PS_LOADNUM:
 					if (execute) var[window->rodata[i+1]] = window->rodata[i+2] + (window->rodata[i+3]<<8);
@@ -411,6 +418,9 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 						outflag |= EXEC_OUTFLAG_FULLREDRAW;
 					}
 					break;
+				case PS_REQUESTFULLREDRAW:
+					if (execute) outflag |= EXEC_OUTFLAG_FULLREDRAW;
+					break;
 				case PS_WINDOWTOMOUSE:
 					if (execute) {
 						window->x = shellcontext->cursorx;
@@ -430,19 +440,19 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 					break;
 				case PS_CURSOR:
 					if (execute) {
-						cx = var[window->rodata[i+1]];
-						cy = var[window->rodata[i+2]];
+						cx = var[PS_VAR_RX];
+						cy = var[PS_VAR_RX];
 					}
-					i += 2;
+					//i += 2;
 					break;
 				//case PS_DRAWRECTANGLE:
 				case PS_DRAWBUTTON:
 					if (execute) {
 						gfx_SetColor(COL_GRAY);
 						if (draw_contents)
-						gfx_Rectangle(var[PS_VAR_RX], var[PS_VAR_RY], var[PS_VAR_RW], var[PS_VAR_RH]);
+						gfx_Rectangle(wx + bbx + var[PS_VAR_RX], wy + bby + var[PS_VAR_RY], var[PS_VAR_RW], var[PS_VAR_RH]);
 					}
-					i += 3;
+					//i += 3;
 					break;
 				case PS_BUTTON: {
 					if (execute) {
@@ -450,7 +460,13 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 						int by = wy + bby + var[PS_VAR_RY];
 						int bw = var[PS_VAR_RW];
 						int bh = var[PS_VAR_RH];
-						if (selected && cursor_in_rect(bx, by, bw, bh) && shellcontext->mousedown && !shellcontext->prev_mousedown_slowtimer) break;
+						if (selected && cursor_in_rect(bx, by, bw, bh)) {
+							shellcontext->cursoricon = CURSOR_ICON_FINGER;
+							if (shellcontext->mousedown && !shellcontext->prev_mousedown_slowtimer) {
+								shellcontext->mousedown = false;
+								break;
+							}
+						}
 						execute = false;
 						start_token = PS_BUTTON;
 						target_depth = depth;
@@ -474,11 +490,16 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 							(v1 <  v2 && oper == PS_CMP_LESS   ) ||
 							(v1 <= v2 && oper == PS_CMP_LESSEQU) ||
 							(v1 != v2 && oper == PS_CMP_NEQU   )
-						) break;
+						) {
+							i += 3;
+							depth++;
+							break;
+						}
 						execute = false;
 						start_token = PS_IF;
 						target_depth = depth;
 					}
+					i += 3;
 					depth++;
 					break;
 				case PS_ENDIF:
@@ -486,10 +507,16 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 					if (!execute && start_token == PS_IF && depth == target_depth) execute = true;
 					break;
 				case PS_BR:
+					if (!execute) break;
 					cx = 0;
 					cy += 10;
 					break;
 				case PS_TEXT:
+					if (!execute) {
+						i += strlen(window->rodata + i + 1) + 1;
+						break;
+
+					}
 					i++;
 					do {
 						if (cx + gfx_GetCharWidth(window->rodata[i]) > bbw || window->rodata[i] == '\n') {
@@ -554,6 +581,8 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 					break;
 			}
 		}
+
+		if (window->rodata[i] == PS_SETEXECUTIONPOINT) break;
 
 		/*if (cx + gfx_GetCharWidth(window->rodata[i]) > bbw) {
 			cx = 0;

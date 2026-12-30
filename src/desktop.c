@@ -130,7 +130,7 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 			shellcontext->cursorx = shellcontext->cursorx < minx ? minx : shellcontext->cursorx > 319 ? 319 : shellcontext->cursorx;
 			shellcontext->cursory = shellcontext->cursory < miny ? miny : shellcontext->cursory > 239 ? 239 : shellcontext->cursory;
 		}
-		if (((frame - 1) & 0x20) == 0) {
+		if (((frame - 1) & 0x1F) == 0) {
 			shellcontext->prev_mousedown_slowtimer = shellcontext->mousedown;
 			shellcontext->prev_mousedown2_slowtimer = shellcontext->mousedown2;
 		}
