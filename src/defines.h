@@ -77,6 +77,8 @@ struct config_t {
 	char wallpaper_appvar[9]; // Appvar name
 };
 
+struct window_t; // Actual definition is in window.h
+
 struct context_t {
 	int cursorx;
 	int cursory;
@@ -92,6 +94,7 @@ struct context_t {
 	enum cursor_icon_t cursoricon;
 	int taskbar_yoffset;
 	struct config_t config;
+	struct window_t *windows;
 };
 
 struct filename_t {

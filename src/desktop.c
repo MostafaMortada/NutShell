@@ -180,7 +180,7 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 			if (cursor_in_rect(TASKBAR_MARGIN, 240 - TASKBAR_HEIGHT - TASKBAR_MARGIN + shellcontext->taskbar_yoffset, 320 - TASKBAR_MARGIN * 2, TASKBAR_HEIGHT)) {
 
 				if (boundbox_start) {
-					shellcontext->idwindow_selected = new_ps_window(windows, shellcontext, ps_script_start);
+					shellcontext->idwindow_selected = new_ps_window(shellcontext, ps_script_start);
 					win0.icon = NULL;
 					win0.x = 0;
 					win0.y = 240 - TASKBAR_HEIGHT - TASKBAR_MARGIN + shellcontext->taskbar_yoffset - win0.height;
@@ -273,7 +273,7 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 		}
 
 		if (!resizing_window && !dragging_window && click2 && shellcontext->idwindow_selected == DESKTOP) {
-			shellcontext->idwindow_selected = new_ps_window(windows, shellcontext, ps_script_menu_rc_desktop);
+			shellcontext->idwindow_selected = new_ps_window(shellcontext, ps_script_menu_rc_desktop);
 			win0.icon = NULL;
 			full_redraw = true;
 		}
@@ -290,7 +290,7 @@ int desktop(struct window_t *windows, struct context_t *shellcontext) {
 		if (frame % 32 == 0) {
 			shellcontext->cursoricon = CURSOR_ICON_ARROW;
 			if (shellcontext->idwindow_selected != DESKTOP && selwindow.active) {
-				if (draw_window(&selwindow, shellcontext, true, false)) full_redraw = true;
+				if (draw_window(&selwindow, shellcontext, true, true)) full_redraw = true;
 			}
 		}
 

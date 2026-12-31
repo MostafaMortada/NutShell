@@ -36,6 +36,7 @@ return {
 	SUB = 31,					-- uint8 var1, uint8 var2, uint8 subcarry
 	-- 32 is space
 	REQUESTFULLREDRAW = 130,
+	CREATESUBWINDOW = 131,		-- uint8 section
 	EOF = 0xFF,					-- END END END END
 
 	-- Options for IF

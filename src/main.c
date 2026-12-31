@@ -87,11 +87,13 @@ int runshell(void *data, int retval) {
 
 	static struct window_t windows[MAX_WINDOW_NUM];
 
-	new_ps_window(windows, &shellcontext, ps_script_welcome);
-	//new_ps_window(windows, &shellcontext, ps_script_welcome);
-	//new_window(windows, "File Manager", WINDOW_TYPE_FILEMAN, 240, 100);
-	//new_window(windows, "System Monitor", WINDOW_TYPE_SYSMON, 200, 40);
-	//new_window(windows, "ASMTEST1", WINDOW_TYPE_ASM, 100, 30);
+	shellcontext.windows = windows;
+
+	new_ps_window(&shellcontext, ps_script_welcome);
+	new_ps_window(&shellcontext, ps_script_welcome);
+	new_window(windows, "File Manager", WINDOW_TYPE_FILEMAN, 240, 100);
+	new_window(windows, "System Monitor", WINDOW_TYPE_SYSMON, 200, 40);
+	new_window(windows, "ASMTEST1", WINDOW_TYPE_ASM, 100, 30);
 
 	load_shell_data(&shellcontext, windows);
 //	while (kb_AnyKey());

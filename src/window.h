@@ -49,6 +49,7 @@ struct window_t {
 	void *userdata;
 	int userdata_size;
 	struct program_t *asm_program;
+	bool ischild;
 };
 
 struct program_t { // For assembly programs and such
@@ -65,7 +66,7 @@ int get_winindex_by_pid(struct window_t *windows, int pid);
 int new_window(struct window_t *windows, const char *title, uint8_t type, int width, int height);
 
 // A convenient shorthand to create a new window that runs on PistaScript.
-int new_ps_window(struct window_t *windows, struct context_t *shellcontext, const uint8_t *data);
+int new_ps_window(struct context_t *shellcontext, const uint8_t *data);
 
 // There is also the macro bring_to_front_pid(windows, pid); (see top of file)
 void bring_to_front(struct window_t *windows, int index);

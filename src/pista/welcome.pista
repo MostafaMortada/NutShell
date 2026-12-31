@@ -33,6 +33,7 @@ End
 
 Section Sec2
 	SetExecutionPoint
+	LoadNum RY 2
 	Button
 		RequestFullRedraw
 		LoadNum A 2
@@ -42,4 +43,36 @@ Section Sec2
 
 	DrawButton
 	Text "This is screen 2" 0
+
+	LoadNum RY 24
+	Button
+		CreateSubWindow Menu1_Init
+	EndButton
+	DrawButton
+End
+
+Section Menu1_Init
+	SetWindowTitle "Menu" 0
+	SetWindowDim 64 64
+	SetWindowOption Bordered No
+	SetWindowOption Resizable No
+	WindowToMouse
+
+Section Menu2_Main
+	SetExecutionPoint
+	CloseIfUnfocused
+	LoadNum RX 0
+	LoadNum RY 0
+	LoadNum RW 64
+	LoadNum RH 10
+	Button
+	EndButton
+
+	Cursor
+	Text "Open" 0
+	br
+	Text "Cut" 0
+	br
+	Text "Display" 0
+
 End

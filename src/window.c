@@ -75,6 +75,7 @@ int new_window(struct window_t *windows, const char *title, uint8_t type, int wi
 			window->resizable = true;
 			window->type = type;
 			window->icon = NULL;
+			window->ischild = false;
 			switch (type) {
 				case WINDOW_TYPE_PISTA:
 					window->icon = ico_pistachio;
@@ -113,11 +114,11 @@ int new_window(struct window_t *windows, const char *title, uint8_t type, int wi
 	return index;
 }
 
-int new_ps_window(struct window_t *windows, struct context_t *shellcontext, const uint8_t *data) {
-	int index = new_window(windows, "Pistachio", WINDOW_TYPE_PISTA, 64, 64);
+int new_ps_window(struct context_t *shellcontext, const uint8_t *data) {
+	int index = new_window(shellcontext->windows, "Pistachio", WINDOW_TYPE_PISTA, 64, 64);
 	if (index == -1) return -1;
-	windows[0].rodata = data;
-	draw_window(&windows[0], shellcontext, true, false);
+	shellcontext->windows[0].rodata = data;
+	draw_window(&shellcontext->windows[0], shellcontext, true, false);
 	return 0;
 }
 
@@ -158,9 +159,11 @@ bool set_fullscreen_mode(struct window_t *window, bool fullscreen) {
 
 void close_window(struct window_t *window) {
 	if (!window->active) return;
-	free(window->userdata);
-	window->userdata = NULL;
-	window->userdata_size = 0;
+	if (!window->ischild) {
+		free(window->userdata);
+		window->userdata = NULL;
+		window->userdata_size = 0;
+	}
 	window->active = false;
 	if (window->asm_program) {
 		free(window->asm_program->allocation);
@@ -309,6 +312,7 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 	gfx_SetTextTransparentColor(COL_TRANS);
 
 	uint16_t *var = (uint16_t*)window->userdata;
+	if (!var) close_window(window);
 
 //	static uint24_t stack[32];
 //	int sp = 0;
@@ -320,7 +324,7 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 
 	bool carry = false;
 
-	draw_contents = true;
+//	draw_contents = true;
 	uint24_t i = window->rodataoffset;
 	gfx_SetClipRegion(0, 0, 320, 240);
 	for (;;) {
@@ -337,12 +341,34 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 				case PS_SECTION:
 					i++;
 					break;
+				case PS_CREATESUBWINDOW:
+					if (execute) {
+						//outflag |= EXEC_OUTFLAG_FULLREDRAW;
+						uint8_t buf = gfx_GetDraw();
+						gfx_SetDrawBuffer();
+						shellcontext->idwindow_selected = new_window(shellcontext->windows, "Pistachio", WINDOW_TYPE_PISTA, 64, 64);
+						window++;
+						shellcontext->windows[0].rodata = window->rodata;
+						shellcontext->windows[0].ischild = true;
+						free(shellcontext->windows[0].userdata);
+						shellcontext->windows[0].userdata = window->userdata;
+						shellcontext->windows[0].userdata_size = window->userdata_size;
+						struct bounds_t b = limit_box(shellcontext->windows[0].x, shellcontext->windows[0].y, shellcontext->windows[0].width, shellcontext->windows[0].height + (shellcontext->windows[0].bordered ? WINTITLE_HEIGHT : 0));
+						gfx_BlitRectangle(gfx_buffer, b.x, b.y, b.width, b.height);
+						gfx_SetDraw(buf);
+					}
 				case PS_GOSECTION:
 					if (execute) {
 						int j = 0;
 						for (;;) {
 							if (window->rodata[j] == PS_SECTION && window->rodata[j+1] == window->rodata[i+1]) {
-								i = j - 2;
+								if (window->rodata[i] == PS_GOSECTION) {
+									i = j - 2;
+								} else {
+									shellcontext->windows[0].rodataoffset = j;
+									draw_window(&shellcontext->windows[0], shellcontext, true, false);
+									selected = false;
+								}
 								depth = 0;
 								start_token = -1;
 								target_depth = -1;
