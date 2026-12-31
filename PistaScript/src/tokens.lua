@@ -1,120 +1,134 @@
+-- PistaScript token table
+
 return {
-	-- Commands
-	END = 0xFF,					-- No args
-	SETWINDOWDIM = 1,			-- uint16 width, uint8 height
-	ICON = 2,					-- uint8 index
-	TEXT = 3,					-- "string" null
---	ENDTEXT = 4,
-	BOLD = 5,					-- No args
-	ITAL = 6,					-- No args
-	ULINE = 7,					-- No args
-	BACKSPACE = 8,				-- Does nothing
-	TAB = 9,					-- No args
-	BR = 10,					-- No args
-	CURSOR = 11,				-- No args
-	BOUNDBOX = 12,				-- No args - uses the values in RX, RY, RW, RH
-	LOADNUM = 13,				-- uint8 varindex, uint16 value
-	DECLARE = 13,				-- Same as loadnum, just there for prettiness
-	COPY = 14,					-- uint8 destvar, uint8 srcvar
-	BUTTON = 15,				-- No args - uses the values in RX, RY, RW, RH
-	ENDBUTTON = 16,				-- No args
-	DRAWBUTTON = 17,			-- No args - uses the values in RX, RY, RW, RH
-	DRAWRECTANGLE = 17,			-- Identical to DRAWBUTTON
-	SETEXECUTIONPOINT = 18,		-- No args
-	SETWINDOWTITLE = 19,		-- "string" NULL	*don't use a string longer than 32 characters, including the NULL
-	CENTERWINDOW = 20,			-- No args
-	IF = 21,					-- uint8 var1, uint8 CONDITION, uint8 var2		*see tokens relating to IF below
-	ENDIF = 22,
-	GOSECTION = 23,				-- uint8 n
-	SECTION = 24,				-- uint8 n
-	SETWINDOWOPTION = 25,		-- uint8 option, uint8 bool
-	CLOSEIFUNFOCUSED = 26,		-- No args
-	CLOSEWINDOW = 27,			-- No args
-	WINDOWTOMOUSE = 28,			-- No args
-	GETATTRIBUTE = 29,			-- uint8 attribute, uint8 destvar
-	ADD = 30,					-- uint8 var1, uint8 var2, uint8 addcarry
-	SUB = 31,					-- uint8 var1, uint8 var2, uint8 subcarry
-	-- 32 is space
-	REQUESTFULLREDRAW = 130,
-	CREATESUBWINDOW = 131,		-- uint8 section
-	EOF = 0xFF,					-- END END END END
+	cmd = {
+		-- Commands
+		END = 0xFF,					-- No args
+		SETWINDOWDIM = 1,			-- uint16 width, uint8 height
+		ICON = 2,					-- uint8 index
+		TEXT = 3,					-- "string" null
+									-- ID 4 is an open slot
+		BOLD = 5,					-- No args
+		ITAL = 6,					-- No args
+		ULINE = 7,					-- No args
+		BACKSPACE = 8,				-- Does nothing
+		TAB = 9,					-- No args
+		BR = 10,					-- No args
+		CURSOR = 11,				-- No args
+		BOUNDBOX = 12,				-- No args - uses the values in RX, RY, RW, RH
+		LOADNUM = 13,				-- uint8 varindex, uint16 value
+		DECLARE = 13,				-- Same as loadnum, just there for prettiness
+		COPY = 14,					-- uint8 destvar, uint8 srcvar
+		BUTTON = 15,				-- No args - uses the values in RX, RY, RW, RH
+		ENDBUTTON = 16,				-- No args (this terminates BUTTON)
+		DRAWBUTTON = 17,			-- No args - uses the values in RX, RY, RW, RH
+		DRAWRECTANGLE = 17,			-- Identical to DRAWBUTTON
+		SETEXECUTIONPOINT = 18,		-- No args
+		SETWINDOWTITLE = 19,		-- "string" NULL	*don't use a string longer than 32 characters, including the NULL
+		CENTERWINDOW = 20,			-- No args
+		IF = 21,					-- uint8 var1, uint8 CONDITION, uint8 var2		*see tokens relating to IF below
+		ENDIF = 22,					-- No args (this terminates IF)
+		GOSECTION = 23,				-- uint8 n
+		SECTION = 24,				-- uint8 n
+		SETWINDOWOPTION = 25,		-- uint8 option, uint8 bool
+		CLOSEIFUNFOCUSED = 26,		-- No args
+		CLOSEWINDOW = 27,			-- No args
+		WINDOWTOMOUSE = 28,			-- No args
+		GETATTRIBUTE = 29,			-- uint8 attribute, uint8 destvar
+		ADD = 30,					-- uint8 var1, uint8 var2, uint8 addcarry
+		SUB = 31,					-- uint8 var1, uint8 var2, uint8 subcarry
+		-- 32 is space
+		REQUESTFULLREDRAW = 130,
+		CREATESUBWINDOW = 131,		-- uint8 section
+		EOF = 0xFF,					-- EOF is 4 END commands in a row, it exists purely as a marker for GOSECTION to stop searching
+	},
 
-	-- Options for IF
-	EQUALS = 1,
-	["="] = 1,
-	GREATERTHAN = 2,
-	[">"] = 2,
-	GREATERTHANEQUALS = 3,
-	[">="] = 3,
-	LESSTHAN = 4,
-	["<"] = 4,
-	LESSTHANEQUALS = 5,
-	["<="] = 5,
-	NOTEQUALS = 6,
-	["!="] = 6,
+	args = {
 
-	-- Options for ADD and SUB
-	NOCARRY = 0,
-	CARRY = 1,
+		-- Options for IF
+		EQUALS = 1,
+		["="] = 1,
+		GREATERTHAN = 2,
+		[">"] = 2,
+		GREATERTHANEQUALS = 3,
+		[">="] = 3,
+		LESSTHAN = 4,
+		["<"] = 4,
+		LESSTHANEQUALS = 5,
+		["<="] = 5,
+		NOTEQUALS = 6,
+		["!="] = 6,
 
-	-- SETWINDOWOPTION options
-	BORDERED = 0,
-	FULLSCREEN = 1,
-	RESIZABLE = 2,
-	ACTIVE = 3,
+		-- Options for ADD and SUB
+		NOCARRY = 0,
+		CARRY = 1,
 
-	-- Booleans
-	FALSE = 0,
-	TRUE = 1,
-	NO = 0,
-	YES = 1,
-
-	-- BOUNDBOX options
-	FULL = 0,
-	XMIN = 1,
-	XMAX = 2,
-	YMIN = 3,
-	YMAX = 4,
+		-- SETWINDOWOPTION options (and for GETATTRIBUTE too)
+		BORDERED     = 1,
+		FULLSCREEN   = 2,
+		RESIZABLE    = 3,
+		ACTIVE       = 4,
+		WINDOWX      = 5,
+		WINDOWY      = 6, -- Heh, it's my Jarona
+		WINDOWWIDTH  = 7,
+		WINDOWHEIGHT = 8,
 
 
-	-- special variable indices
-	A = 0, -- Temporary storage
-	RX = 1,
-	RY = 2,
-	RW = 3,
-	RH = 4,
+		-- Booleans
+		FALSE = 0,
+		TRUE = 1,
+		NO = 0,
+		YES = 1,
 
-	NULL = 0,
+		-- BOUNDBOX options
+		FULL = 0,
+		XMIN = 1,
+		XMAX = 2,
+		YMIN = 3,
+		YMAX = 4,
+	},
 
-	-- TI-OS colors
-	BLUE     = 10,
-	RED      = 11,
-	BLACK    = 12,
-	MAGENTA  = 13,
-	GREEN    = 14,
-	ORANGE   = 15,
-	BROWN    = 16,
-	NAVY     = 17,
-	LTBLUE   = 18,
-	YELLOW   = 19,
-	WHITE    = 20,
-	LTGRAY   = 21,
-	MEDGRAY  = 22,
-	GRAY     = 23,
-	DARKGRAY = 24,
 
-	-- Icon indices! PLEASE KEEP THIS SYNCED WITH THE icons[] ARRAY IN src/window.c
-	ico_info        = 1,
-	ico_warn        = 2,
-	ico_folder      = 3,
-	ico_file        = 4,
-	ico_file_basic  = 5,
-	ico_file_c      = 6,
-	ico_file_bin    = 7,
-	ico_file_icebin = 8,
-	ico_file_icesrc = 9,
-	ico_file_vbs    = 10,
-	ico_file_py     = 11,
-	ico_file_mid    = 12,
-	ico_file_zip    = 13,
+--		-- special variable indices
+--		A = 0, -- Temporary storage
+--		RX = 1,
+--		RY = 2,
+--		RW = 3,
+--		RH = 4,
+
+	const = {
+		NULL = 0,
+
+		-- TI-OS colors
+		BLUE     = 10,
+		RED      = 11,
+		BLACK    = 12,
+		MAGENTA  = 13,
+		GREEN    = 14,
+		ORANGE   = 15,
+		BROWN    = 16,
+		NAVY     = 17,
+		LTBLUE   = 18,
+		YELLOW   = 19,
+		WHITE    = 20,
+		LTGRAY   = 21,
+		MEDGRAY  = 22,
+		GRAY     = 23,
+		DARKGRAY = 24,
+
+		-- Icon indices! PLEASE KEEP THIS SYNCED WITH THE icons[] ARRAY IN src/window.c
+		ico_info        = 1,
+		ico_warn        = 2,
+		ico_folder      = 3,
+		ico_file        = 4,
+		ico_file_basic  = 5,
+		ico_file_c      = 6,
+		ico_file_bin    = 7,
+		ico_file_icebin = 8,
+		ico_file_icesrc = 9,
+		ico_file_vbs    = 10,
+		ico_file_py     = 11,
+		ico_file_mid    = 12,
+		ico_file_zip    = 13,
+	}
 }

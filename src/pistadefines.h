@@ -6,6 +6,7 @@
 #define PISTADEFINES_H
 
 /* COMMANDS */
+#define PS_END               255 // EOF is 4 END commands in a row, it exists purely as a marker for GOSECTION to stop searching
 #define PS_SETWINDOWDIM      1
 #define PS_ICON              2
 #define PS_TEXT              3
@@ -37,7 +38,6 @@
 #define PS_GETATTRIBUTE      29
 #define PS_ADD               30
 #define PS_SUB               31
-#define PS_END               255
 #define PS_REQUESTFULLREDRAW 130
 #define PS_CREATESUBWINDOW   131
 
@@ -54,10 +54,14 @@
 #define PS_CARRY        1
 
 /* ARGUMENTS FOR PS_SETWINDOWOPTION */
-#define PS_BORDERED        0
-#define PS_FULLSCREEN      1
-#define PS_RESIZABLE       2
-#define PS_ACTIVE          3
+#define PS_BORDERED     1
+#define PS_FULLSCREEN   2
+#define PS_RESIZABLE    3
+#define PS_ACTIVE       4
+#define PS_WINDOWX      5
+#define PS_WINDOWY      6
+#define PS_WINDOWWIDTH  7
+#define PS_WINDOWHEIGHT 8
 
 /* BOOLEANS */
 #define PS_FALSE           0
@@ -65,12 +69,13 @@
 #define PS_NO              0
 #define PS_YES             1
 
-#define PS_VAR_A 0
+/* SPECIAL VARIABLE INDICES */
+#define PS_VAR_A  0
 #define PS_VAR_RX 1
 #define PS_VAR_RY 2
 #define PS_VAR_RW 3
 #define PS_VAR_RH 4
 
-#define PS_NULL                 0
+#define PS_NULL 0
 
 #endif

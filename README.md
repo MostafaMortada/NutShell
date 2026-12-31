@@ -35,24 +35,19 @@ A lot of these keybinds are temporary and may change later.
 
 In the base directory of the repo, there are two utilities (run them from the base directory):
 * `convertwallpaper.sh dir/to/image.png VARNAME` : This converts a single wallpaper, it takes the image you give it and generates the wallpaper appvar with the name specified and outputs into the directory `wallpapers/converted_appvars/`. MAKE SURE THE IMAGE IS AT A RESOLUTION OF 320x240.
-* `convertallwallpapers.lua` : This is a Lua script that converts all wallpapers in the respective directory.
+* `convertallwallpapers.lua` : This is a Lua script that converts all wallpapers in the `wallpapers/` directory and outputs them in `wallpapers/converted_appvars/`.
 
 ## Building
 
-1. Clone with `git clone --recurse-submodules https://github.com/MostafaMortada/NutShell`
-2. `cd NutShell`
+**Make sure to have the [latest CE C toolchain](https://github.com/CE-Programming/toolchain/releases/latest/) and [Lua](https://www.lua.org/) installed on your system.**
 
-**Make sure to have the latest CE C toolchain (and Lua, optionally, for step 3, and to use the other random utilities in the repo) installed on your system.**
+	git clone --recurse-submodules https://github.com/MostafaMortada/NutShell
+	cd NutShell
+	make pista # Optional, and doesn't work on Windows for now because of the usage of the output of the `ls` command
+	make gfx
+	make installer
 
-*The following step is optional, unless you've modified the scripts in `src/pista/`. Otherwise, the needed assets are pre-compiled.*
-*Also, for this command specifically, Windows is unsupported at the moment as the `tokenizepistachios.lua` file depends on the `ls` shell command.*
-
-3. `make pista`
-
-*The following steps are mandatory:*
-
-4. `make gfx`
-5. `make installer` *(see section below about build flags)*
+*(see section below about build flags)*
 
 Compiled appvars are in `bin/`, installer is in `NutShell-Installer/bin/`.
 
@@ -71,7 +66,3 @@ Append these to `make installer` to build with the flags.
 All code in this project belongs to StephenM under the GNU GPL v3 License unless stated otherwise.
 
 The code in the NutShell installer is taken from https://github.com/CE-Programming/app_tools which permits copying the sources.
-
-The sample wallpapers provided in this repository belong to their respective authors and artists and I am in no way claiming ownership over them. If any of the artists want me to remove their wallpaper, I will gladly do so.
-
-Some of the icons in this repository were drawn by me based on the Papirus Icon Theme, which are distributed under the GNU GPL v3 license.

@@ -331,12 +331,11 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 		if (window->rodata[i] == PS_END) {
 			break;
 		} else {
-			//if (execute) {
+			if (execute) {
 				gfx_SetTextXY(wx + bbx + cx, wy + bby + cy);
 				gfx_SetClipRegion(wx + bbx, wy + bby, wx + bbx + bbw, wy + bby + bbh);
-//				gfx_SetTextFGColor(draw_contents ? COL_BLACK : COL_TRANS);
-				gfx_SetTextFGColor(COL_BLACK);
-			//}
+				gfx_SetTextFGColor(draw_contents ? COL_BLACK : COL_TRANS);
+			}
 			switch (window->rodata[i]) {
 				case PS_SECTION:
 					i++;
@@ -384,6 +383,14 @@ int exec_pistascript(struct window_t *window, struct context_t *shellcontext, bo
 						}
 					}
 					i++;
+					break;
+				case PS_BOUNDBOX:
+					if (execute) {
+						bbx = var[PS_VAR_RX];
+						bby = var[PS_VAR_RY];
+						bbw = var[PS_VAR_RW];
+						bbh = var[PS_VAR_RH];
+					}
 					break;
 				case PS_SETEXECUTIONPOINT:
 					if (execute) window->rodataoffset = i + 1;

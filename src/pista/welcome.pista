@@ -51,6 +51,8 @@ Section Sec2
 	DrawButton
 End
 
+# Menu Window
+
 Section Menu1_Init
 	SetWindowTitle "Menu" 0
 	SetWindowDim 64 64
