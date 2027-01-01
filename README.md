@@ -16,7 +16,7 @@ More detailed description coming soon
 
 *Note, binaries aren't included in the repo so ya gonna have to build it yourself :p ~ See the 'Building' section for instructions*
 
-Transfer `NutShell-Installer/bin/NUTSHELL.8xp` and the appvar(s) named like `bin/NutShel.n.8xv` to your calculator, then run `prgmNUTSHELL`. NutShell is now installed in the `[Apps]` menu!
+Transfer `NutShell-Installer/bin/NUTSHELL.8xp` and the `bin/NutShel.*.8xv` appvar(s) to your calculator, then run `prgmNUTSHELL`. NutShell is now installed in the `[Apps]` menu!
 
 ## Controls
 
@@ -43,7 +43,7 @@ In the base directory of the repo, there are two utilities (run them from the ba
 
 	git clone --recurse-submodules https://github.com/MostafaMortada/NutShell
 	cd NutShell
-	make pista # Optional, and doesn't work on Windows for now because of the usage of the output of the `ls` command. If you *are* on Windows, use WSL.
+	make pista            # This command doesn't work on Windows because of the usage of the output of the `ls` command. If you *are* on Windows, use WSL.
 	make gfx
 	make installer
 
@@ -61,8 +61,4 @@ Append these to `make installer` to build with the flags.
 
 ## Licensing
 
-(c) Copyright 2026 StephenM
-
-All code in this project belongs to StephenM under the GNU GPL v3 License unless stated otherwise.
-
-The code in the NutShell installer is taken from https://github.com/CE-Programming/app_tools which permits copying the sources.
+(c) Copyright 2026-2027 StephenM under GNU GPL v3
