@@ -19,6 +19,7 @@ local vars, nextvarid = {A = 0, RX = 1, RY = 2, RW = 3, RH = 4}, 5
 local sections, nextsecid = {}, 0
 
 function split(str)
+	str = str:gsub("\r", "")
 	local linen = {} -- line number of each token
 	local l = 1
 	local out = {}

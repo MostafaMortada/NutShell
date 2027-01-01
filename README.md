@@ -47,7 +47,7 @@ In the `tools/` directory of the repo, there are a few utilities. Run them from 
 
 	git clone --recurse-submodules https://github.com/MostafaMortada/NutShell
 	cd NutShell
-	make pista        # This should hopefully work on Windows. Use WSL to guarantee it actually works
+	make pista            # This command doesn't work on Windows because of the usage of the output of the `ls` command. If you *are* on Windows, use WSL.
 	make gfx
 	make installer
 	
