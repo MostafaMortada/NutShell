@@ -3,7 +3,7 @@
 #ifndef ASM_HOOKS_H
 #define ASM_HOOKS_H
 
-void asm_hook_install_getCSC(void);
-void asm_hook_remove_getCSC(void);
+void asm_hooks_installGetCSCHook(void);
+void asm_hooks_removeGetCSCHook(void);
 
 #endif

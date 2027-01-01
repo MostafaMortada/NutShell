@@ -14,7 +14,7 @@
 #include "window.h"
 #include "wallpaper.h"
 #include "pista/include/scripts.h"
-//#include "asm/hooks.h"
+#include "asm/hooks.h"
 #include "desktop.h"
 //#include "filesystem.h"
 
@@ -107,7 +107,7 @@ int runshell(void *data, int retval) {
 	gfx_End();
 	while (kb_AnyKey());
 
-	//asm_hook_install_getCSC();
+	asm_hooks_installGetCSCHook();
 
 	return 0;
 }
