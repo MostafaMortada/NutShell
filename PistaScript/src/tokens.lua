@@ -1,46 +1,48 @@
 -- PistaScript token table
 
+local u8, u16, var, sec, cst = 0, 1, 2, 3, 4
+
 return {
 	cmd = {
 		-- Commands
-		END = 0xFF,					-- No args
-		SETWINDOWDIM = 1,			-- uint16 width, uint8 height
-		ICON = 2,					-- uint8 index
-		TEXT = 3,					-- "string" null
-									-- ID 4 is an open slot
-		BOLD = 5,					-- No args
-		ITAL = 6,					-- No args
-		ULINE = 7,					-- No args
-		BACKSPACE = 8,				-- Does nothing
-		TAB = 9,					-- No args
-		BR = 10,					-- No args
-		CURSOR = 11,				-- No args
-		BOUNDBOX = 12,				-- No args - uses the values in RX, RY, RW, RH
-		LOADNUM = 13,				-- uint8 varindex, uint16 value
-		DECLARE = 13,				-- Same as loadnum, just there for prettiness
-		COPY = 14,					-- uint8 destvar, uint8 srcvar
-		BUTTON = 15,				-- No args - uses the values in RX, RY, RW, RH
-		ENDBUTTON = 16,				-- No args (this terminates BUTTON)
-		DRAWBUTTON = 17,			-- No args - uses the values in RX, RY, RW, RH
-		DRAWRECTANGLE = 17,			-- Identical to DRAWBUTTON
-		SETEXECUTIONPOINT = 18,		-- No args
-		SETWINDOWTITLE = 19,		-- "string" NULL	*don't use a string longer than 32 characters, including the NULL
-		CENTERWINDOW = 20,			-- No args
-		IF = 21,					-- uint8 var1, uint8 CONDITION, uint8 var2		*see tokens relating to IF below
-		ENDIF = 22,					-- No args (this terminates IF)
-		GOSECTION = 23,				-- uint8 n
-		SECTION = 24,				-- uint8 n
-		SETWINDOWOPTION = 25,		-- uint8 option, uint8 bool
-		CLOSEIFUNFOCUSED = 26,		-- No args
-		CLOSEWINDOW = 27,			-- No args
-		WINDOWTOMOUSE = 28,			-- No args
-		GETATTRIBUTE = 29,			-- uint8 attribute, uint8 destvar
-		ADD = 30,					-- uint8 var1, uint8 var2, uint8 addcarry
-		SUB = 31,					-- uint8 var1, uint8 var2, uint8 subcarry
-		-- 32 is space
-		REQUESTFULLREDRAW = 130,
-		CREATESUBWINDOW = 131,		-- uint8 section
-		EOF = 0xFF,					-- EOF is 4 END commands in a row, it exists purely as a marker for GOSECTION to stop searching
+		END						= {0xFF},					-- No args
+		SETWINDOWDIM			= {1, u16, u8},				-- uint16 width, uint8 height
+		ICON					= {2, u8},					-- uint8 index
+		TEXT					= {3},						-- "string" null
+															-- ID 4 is an open slot
+		BOLD					= {5},						-- No args
+		ITAL					= {6},						-- No args
+		ULINE					= {7},						-- No args
+		BACKSPACE				= {8},						-- Does nothing
+		TAB						= {9},						-- No args
+		BR						= {10},						-- No args
+		CURSOR					= {11},						-- No args
+		BOUNDBOX				= {12},						-- No args - uses the values in RX, RY, RW, RH
+		LOADNUM					= {13, var, u16},			-- uint8 varindex, uint16 value
+		DECLARE					= {13, var, u8},			-- Same as loadu8, just there for prettiness
+		COPY					= {14, var, var},			-- uint8 destvar, uint8 srcvar
+		BUTTON					= {15},						-- No args - uses the values in RX, RY, RW, RH
+		ENDBUTTON				= {16},						-- No args (this terminates BUTTON)
+		DRAWBUTTON				= {17},						-- No args - uses the values in RX, RY, RW, RH
+		DRAWRECTANGLE			= {17},						-- Identical to DRAWBUTTON
+		SETEXECUTIONPOINT		= {18},						-- No args
+		SETWINDOWTITLE			= {19},						-- "string" NULL	*don't use a string longer than 32 characters, including the NULL
+		CENTERWINDOW			= {20},						-- No args
+		IF						= {21, var, cst, var},		-- uint8 var1, uint8 CONDITION, uint8 var2		*see tokens relating to IF below
+		ENDIF					= {22},						-- No args (this terminates IF)
+		GOSECTION				= {23, sec},				-- uint8 n
+		SECTION					= {24, sec},				-- uint8 n
+		SETWINDOWOPTION			= {25, cst, u8},			-- uint8 option, uint8 bool
+		CLOSEIFUNFOCUSED		= {26},						-- No args
+		CLOSEWINDOW				= {27},						-- No args
+		WINDOWTOMOUSE			= {28},						-- No args
+		GETATTRIBUTE			= {29, cst, var},			-- uint8 attribute, uint8 destvar
+		ADD						= {30, var, var, cst},		-- uint8 var1, uint8 var2, uint8 addcarry
+		SUB						= {31, var, var, cst},		-- uint8 var1, uint8 var2, uint8 subcarry
+															-- 32 is space character
+		REQUESTFULLREDRAW		= {130},
+		CREATESUBWINDOW			= {131, sec},				-- uint8 section
+		EOF						= {0xFF},					-- EOF is 4 END commands in a row, it exists purely as a marker for GOSECTION to stop searching
 	},
 
 	args = {
@@ -73,13 +75,6 @@ return {
 		WINDOWWIDTH  = 7,
 		WINDOWHEIGHT = 8,
 
-
-		-- Booleans
-		FALSE = 0,
-		TRUE = 1,
-		NO = 0,
-		YES = 1,
-
 		-- BOUNDBOX options
 		FULL = 0,
 		XMIN = 1,
@@ -98,6 +93,12 @@ return {
 
 	const = {
 		NULL = 0,
+
+		-- Booleans
+		FALSE = 0,
+		TRUE = 1,
+		NO = 0,
+		YES = 1,
 
 		-- TI-OS colors
 		BLUE     = 10,

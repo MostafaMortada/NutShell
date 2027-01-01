@@ -1,10 +1,10 @@
-Section 0
+Section Init
 	SetWindowTitle "Start menu" 0
 	SetWindowDim 120 170
 	SetWindowOption Bordered No
 	SetWindowOption Resizable No
 
-Section 1
+Section Main
 	SetExecutionPoint
 	CloseIfUnfocused
 	Bold Text "Start menu" 0

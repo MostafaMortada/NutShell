@@ -2,24 +2,15 @@
 
 -- This script converts all wallpapers in `wallpapers/`.
 
-function split(inputstr, sep) -- thanks stackoverflow
-	if sep == nil then
-		sep = "%s"
-	end
-	local t = {}
-	for str in string.gmatch(inputstr, "([^"..sep.."]+)") do
-		table.insert(t, str)
-	end
-	return t
+is_win = package.config:sub(1, 1) == "\\"
+
+local h = io.popen((is_win and "dir /b wallpapers\\*.png" or "ls wallpapers/*.png"))
+
+os.execute(is_win and "mkdir wallpapers\\converted_appvars 2>nul" or "mkdir -p wallpapers/converted_appvars")
+for name in h:lines() do
+	local plain = name:match("([^/\\]+)$"):match("(.+)%..+$") or name:match("([^/\\]+)$")
+	io.write(name .. " -> " .. plain .. ".8xv\n") io.flush()
+	os.execute("sh convertwallpaper.sh " .. name .. " " .. plain)
 end
 
-local h = io.popen("ls wallpapers/*.png")
-local filelist = split(h:read("a"), "\n")
 h:close()
-
-os.execute("mkdir -p wallpapers/converted_appvars/")
-for i = 1, #filelist do
-	local plain = filelist[i]:match("([^/\\]+)$"):match("(.+)%..+$") or filelist[i]:match("([^/\\]+)$")
-	print(filelist[i], plain)
-	os.execute("sh convertwallpaper.sh " .. filelist[i] .. " " .. plain)
-end

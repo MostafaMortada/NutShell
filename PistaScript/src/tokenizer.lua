@@ -1,9 +1,17 @@
 #!/usr/bin/lua
 
+local f = string.format
+
+function msg_done()
+	io.stderr:write("\27[0;1;32mDone\27[0m\n")
+end
+
 local errors = {
-	nogivenfile = "No input files\nUse -h option for help.\n",
-	fileaccess = "Unable to access file '%s'.\n",
-	argumenterror = "%s:%d: Using %s '%s' in place of argument\n",
+	nogivenfile = "\27[0;31mE: No input files\27[0m\nUse -h option for help.\n",
+	fileaccess = "\27[0;31mE: Unable to access file '%s'.\27[0m\n",
+	argumenterror = "\27[0;31mE: %s:%d: Invalid argument #%d '%s' to command '%s'\27[0m\n",
+	commanderror = "\27[0;31mE: %s:%d: Unknown command '%s'\27[0m\n",
+	numbererror = "\27[0;31mE: %s:%d: Numerical value is outside of supported range\27[0m\n", -- No number given here because 16 bit numbers are split into two items
 }
 
 local tokens = require("PistaScript.src.tokens")
@@ -14,12 +22,13 @@ function split(str)
 	local linen = {} -- line number of each token
 	local l = 1
 	local out = {}
-	if not str or str == "" then return {} end
+	if not str or str == "" then return {}, {} end
 	local o = 1
 	local inquote = false
 	for i = 1, #str do
 		out[o] = out[o] or ""
-		if str:sub(i, i) == "\n" then linen[o] = l l = l + 1 end
+		linen[o] = l
+		if str:sub(i, i) == "\n" then l = l + 1 end
 		if not inquote and (str:sub(i, i) == " " or str:sub(i, i) == "\n" or str:sub(i, i) == "\t") then
 			if out[o] ~= "" then o = o + 1 end
 		elseif str:sub(i, i) == "\"" then
@@ -48,7 +57,7 @@ io.stderr:write("Preparing to tokenize file '", filename, "'...\n")
 
 local handle = io.open(filename)
 if not handle then
-	io.stderr:write(string.format(errors.fileaccess, filename))
+	io.stderr:write(f(errors.fileaccess, filename))
 	os.exit(1)
 end
 local plaintext = handle:read("a")
@@ -56,7 +65,7 @@ handle:close()
 
 io.stderr:write("\tAbout to strip comments... ")
 plaintext = plaintext:gsub("#[^\r\n]*", "") -- Removes comments
-io.stderr:write("Done\n")
+msg_done()
 
 io.stderr:write("\tAbout to start lexing... ")
 local tbl, linen = split(plaintext .. " EOF")
@@ -69,19 +78,19 @@ while i <= #tbl do
 	end
 	i = i + 1
 end
-io.stderr:write("Done\n")
+msg_done()
 
 io.stderr:write("\tCreating symbol table for variables and sections... ")
 i = 1
 while i <= #tbl do
 	if tbl[i] == "LOADNUM" or tbl[i] == "DECLARE" then
-		if type(tbl[i+1]) == "string" and tokens.cmd[tbl[i+1]] == nil and vars[tbl[i+1]] == nil then
+		if type(tbl[i+1]) == "string" and tokens.cmd[tbl[i+1]] == nil and tokens.args[tbl[i+1]] == nil and tokens.const[tbl[i+1]] == nil and vars[tbl[i+1]] == nil then
 			vars[tbl[i+1]] = nextvarid
 			nextvarid = nextvarid + 1
 		end
 	end
 	if tbl[i] == "SECTION" then
-		if type(tbl[i+1]) == "string" and tokens[tbl[i+1]] == nil and sections[tbl[i+1]] == nil then
+		if type(tbl[i+1]) == "string" and tokens.cmd[tbl[i+1]] == nil and tokens.args[tbl[i+1]] == nil and tokens.const[tbl[i+1]] == nil and sections[tbl[i+1]] == nil then
 			sections[tbl[i+1]] = nextsecid
 			nextsecid = nextsecid + 1
 		end
@@ -89,61 +98,93 @@ while i <= #tbl do
 
 	i = i + 1
 end
-io.stderr:write("Done\n")
+msg_done()
+
+io.stderr:write("\tValidating syntax... ")
+i = 1
+local synerror = false
+while i <= #tbl do
+	local tc = tokens.cmd[tbl[i]]
+	if tc then
+		if tbl[i] == "TEXT" or tbl[i] == "SETWINDOWTITLE" then
+			repeat
+				i = i + 1
+			until tbl[i] == 0 or tbl[i] == "NULL"
+		else
+			local tu8, tu16, tvar, tsec, tcst = 0, 1, 2, 3, 4
+			for o = 2, #tc do
+				local ar = tbl[i+o-1]
+				if
+					((tc[o] == tu8 or tc[o] == tu16) and not (type(ar) == "number" or tokens.const[ar])) or
+					(tc[o] == tvar and not vars[ar]) or
+					(tc[o] == tsec and not sections[ar]) or
+					(tc[o] == tcst and not tokens.args[ar])
+				then
+					io.stderr:write(synerror and "" or "\n", f(errors.argumenterror, filename, linen[i], o-1, ar, tbl[i]))
+					synerror = true
+				end
+			end
+		end
+	else
+		io.stderr:write(synerror and "" or "\n", f(errors.commanderror, filename, linen[i], tbl[i]))
+		synerror = true
+	end
+
+	i = i + #(tc or {1})
+end
+if synerror then os.exit(1) end
+msg_done()
 
 io.stderr:write("\tReplacing textual tokens with numerical IDs... ")
 i = 1
 while i <= #tbl do
 	if tbl[i] == "SETWINDOWDIM" then
-		if tokens[tbl[i+1]] then
-			io.stderr:write(string.format(errors.argumenterror, filename, linen[i+1], "reserved keyword", tokens[tbl[i+1]]))
-		end
 		local t = tbl[i + 1]
 		tbl[i + 1] = math.floor(t / 256)
 		table.insert(tbl, i + 1, t % 256)
+		table.insert(linen, i+1, linen[i+1])
 	end
 	if tbl[i] == "LOADNUM" or tbl[i] == "DECLARE" then
 		local t = tbl[i + 2]
 		tbl[i + 2] = math.floor(t / 256)
 		table.insert(tbl, i + 2, t % 256)
+		table.insert(linen, i+2, linen[i+2])
 	end
 
 	if tbl[i] == "EOF" then
 		table.insert(tbl, i+1, 255)
 		table.insert(tbl, i+1, 255)
 		table.insert(tbl, i+1, 255)
+		table.insert(linen, i+1, linen[i])
+		table.insert(linen, i+1, linen[i])
+		table.insert(linen, i+1, linen[i])
 	end
 
-	tbl[i] = tokens.cmd[tbl[i]] or tokens.args[tbl[i]] or tokens.const[tbl[i]] or vars[tbl[i]] or sections[tbl[i]] or tbl[i]
-	i = i + 1
-	--io.stderr:write(tbl[i] or "nil", "\n")
-end
-io.stderr:write("Done\n")
+	tbl[i] =
+		(tokens.cmd[tbl[i]] or {})[1] or
+		tokens.args[tbl[i]] or
+		tokens.const[tbl[i]] or
+		vars[tbl[i]] or
+		sections[tbl[i]] or
+		tbl[i]
 
-io.stderr:write("\tMaking sure of output... ")
+	i = i + 1
+end
+msg_done()
+
+io.stderr:write("\tValidating numerical constants... ")
+synerror = false
 for i = 1, #tbl do
 	if type(tbl[i]) == "number" then
 		local t = tbl[i]
-		if type(t) ~= "string" then
-			if t > 255 then
-				io.stderr:write("ERROR: encountered number > 255 : " .. t .. "\n")
-				os.exit(1)
-			end
-			if t < 0 then
-				io.stderr:write("ERROR: encountered number < 0 : " .. t .. "\n")
-				os.exit(1)
-			end
-			if math.floor(t) ~= t then
-				io.stderr:write("ERROR: encountered decimal number : " .. t .. "\n")
-				os.exit(1)
-			end
-		else
-			io.stderr:write("ERROR: invalid keyword '" .. t .. "'\n")
-			os.exit(1)
+		if t > 255 or t < 0 or math.floor(t) ~= t then
+			io.stderr:write(synerror and "" or "\n", f(errors.numbererror, filename, linen[i]))
+			synerror = true
 		end
 	end
 end
-io.stderr:write("Done\n")
+if synerror then os.exit(1) end
+msg_done()
 
 io.stderr:write("\tWriting output... ")
 
@@ -154,6 +195,6 @@ for i = 1, #tbl do
 		io.write(string.char(tbl[i]))
 	end
 end
-io.stderr:write("Done\n")
+msg_done()
 
 io.stderr:write("\tDone!\n")
