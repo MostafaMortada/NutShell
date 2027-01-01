@@ -5,4 +5,5 @@ obj/
 src/gfx/include/
 src/gfx/convimg.yaml.lst
 wallpapers/converted_appvars/
-src/pista/include/
+src/pista/tokenized/
+src/pista/bin/

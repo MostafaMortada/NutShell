@@ -15,7 +15,7 @@ os.execute(is_win and "mkdir -p wallpapers/converted_appvars")
 for name in h:lines() do
 	local plain = name:match("([^/\\]+)$"):match("(.+)%..+$") or name:match("([^/\\]+)$")
 	io.write(name .. " -> " .. plain .. ".8xv\n") io.flush()
-	os.execute("sh convertwallpaper.sh " .. name .. " " .. plain)
+	os.execute("sh tools/convertwallpaper.sh " .. name .. " " .. plain)
 end
 
 h:close()

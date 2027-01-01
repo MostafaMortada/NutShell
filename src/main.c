@@ -13,7 +13,7 @@
 #include "utils.h"
 #include "window.h"
 #include "wallpaper.h"
-#include "pista/include/scripts.h"
+#include "pista/tokenized/scripts.h"
 #include "asm/hooks.h"
 #include "desktop.h"
 //#include "filesystem.h"

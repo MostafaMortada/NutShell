@@ -31,11 +31,15 @@ A lot of these keybinds are temporary and may change later.
 | window      | Wallpaper selection menu
 | graph       | Quit shell
 
-## Wallpapers
+## Utilities & Scripts
 
-In the base directory of the repo, there are two utilities (run them from the base directory):
-* `convertwallpaper.sh dir/to/image.png VARNAME` : This converts a single wallpaper, it takes the image you give it and generates the wallpaper appvar with the name specified and outputs into the directory `wallpapers/converted_appvars/`. MAKE SURE THE IMAGE IS AT A RESOLUTION OF 320x240.
-* `convertallwallpapers.lua` : This is a Lua script that converts all wallpapers in the `wallpapers/` directory and outputs them in `wallpapers/converted_appvars/`.
+In the `tools/` directory of the repo, there are a few utilities. Run them from the base directory.
+
+* `tools/convertwallpaper.sh dir/to/image.png VARNAME` : This converts a single wallpaper, it takes the image you give it and generates the wallpaper appvar with the name specified and outputs into the directory `wallpapers/converted_appvars/`. MAKE SURE THE IMAGE IS AT A RESOLUTION OF 320x240.
+
+* `tools/convertallwallpapers.lua` : This is a Lua script that converts all wallpapers in the `wallpapers/` directory and outputs them in `wallpapers/converted_appvars/`.
+
+* `tools/tokenizepistachios.lua` : This tokenizes all `*.pista` files located in `src/pista/` and writes the output to a bunch of C arrays in `src/pista/tokenized/`.
 
 ## Building
 
@@ -46,14 +50,14 @@ In the base directory of the repo, there are two utilities (run them from the ba
 	make pista            # This command doesn't work on Windows because of the usage of the output of the `ls` command. If you *are* on Windows, use WSL.
 	make gfx
 	make installer
-
-*(see section below about build flags)*
+	
+Or, you can use `make all` as a shorthand for the last three commands.
 
 Compiled appvars are in `bin/`, installer is in `NutShell-Installer/bin/`.
 
 ### Build Flags
 
-Append these to `make installer` to build with the flags.
+Append these to `make installer` or `make all` to build with the flags.
 
 `BFLAG_TRANSLUCENT_TASKBAR=1` : Makes the taskbar translucent.
 

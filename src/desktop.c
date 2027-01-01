@@ -15,7 +15,7 @@
 #include "ui.h" // Currently unused
 #include "window.h"
 #include "wallpaper.h"
-#include "pista/include/scripts.h"
+#include "pista/tokenized/scripts.h"
 //#include "asm/hooks.h"
 //#include "filesystem.h"
 
