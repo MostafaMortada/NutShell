@@ -1,17 +1,21 @@
 #!/usr/bin/lua
 
+--if tonumber(_VERSION:match("%s(.+)$")) <
+
 local f = string.format
 
 function msg_done()
-	io.stderr:write("\27[0;1;32mDone\27[0m\n")
+	io.stderr:write("\27[2G\27[0;1;32m✓\27[0m\n")
 end
 
 local errors = {
-	nogivenfile = "\27[0;31mE: No input files\27[0m\nUse -h option for help.\n",
-	fileaccess = "\27[0;31mE: Unable to access file '%s'.\27[0m\n",
+	nocliargs     = "\27[0;31mE: No arguments were provided\27[0m\nUse -h option for help.\n",
+	nogivenfile   = "\27[0;31mE: No input file was provided\27[0m\nUse -h option for help.\n",
+	nooutputfile  = "\27[0;31mE: No output file was provided\27[0m\nUse -h option for help.\n",
+	fileaccess    = "\27[0;31mE: Unable to access file '%s'.\27[0m\n",
 	argumenterror = "\27[0;31mE: %s:%d: Invalid argument #%d '%s' to command '%s'\27[0m\n",
-	commanderror = "\27[0;31mE: %s:%d: Unknown command '%s'\27[0m\n",
-	numbererror = "\27[0;31mE: %s:%d: Numerical value is outside of supported range\27[0m\n", -- No number given here because 16 bit numbers are split into two items
+	commanderror  = "\27[0;31mE: %s:%d: Unknown command '%s'\27[0m\n",
+	numbererror   = "\27[0;31mE: %s:%d: Numerical value is outside of supported range\27[0m\n", -- No number given here because 16 bit numbers are split into two items
 }
 
 local tokens = require("PistaScript.src.tokens")
@@ -42,33 +46,71 @@ function split(str)
 	return out, linen
 end
 
-local filename = arg[1]
-
-if filename == "-h" or filename == "--help" then
-	io.stderr:write("PistaScript tokenizer by StephenM\nUnnamed beta version\nproper help text coming soon\n")
+if #arg == 0 then
+	io.stderr:write(errors.nocliargs)
 	os.exit(0)
 end
 
-if #arg == 0 then
+if arg[1] == "-h" or arg[1] == "--help" then
+	io.stderr:write("Usage: tokenizer.lua [options] input_file output_file\nproper help text coming soon\n")
+	os.exit(0)
+end
+
+if arg[1] == "-v" or arg[1] == "--version" then
+	io.stderr:write("PistaScript tokenizer unnamed beta version\n")
+	os.exit(0)
+end
+
+local i = 0
+repeat
+	i = i + 1
+until arg[i] == "-" or (arg[i] or ""):sub(1,1) ~= "-"
+
+local filename = arg[i]
+local outname = arg[i + 1]
+
+if not filename then
 	io.stderr:write(errors.nogivenfile)
 	os.exit(1)
 end
 
-io.stderr:write("Preparing to tokenize file '", filename, "'...\n")
-
-local handle = io.open(filename)
-if not handle then
-	io.stderr:write(f(errors.fileaccess, filename))
+if not outname then
+	io.stderr:write(errors.nooutputfile)
 	os.exit(1)
 end
-local plaintext = handle:read("a")
-handle:close()
 
-io.stderr:write("\tAbout to strip comments... ")
+local plaintext = ""
+
+if filename == "-" then
+	local ln, maxln = 1, 1
+	local t = {}
+	io.stderr:write("Enter empty line to end input.\n")
+	while true do
+		io.stderr:write(ln, " ")
+		local inp = io.read():gsub("\r$", "")
+		if inp == "" then break end
+		plaintext = plaintext .. inp .. "\n"
+		ln = ln + 1
+	end
+	filename = "stdin"
+else
+	io.stderr:write("Preparing to tokenize file '", filename, "'...\n")
+
+	local handle = io.open(filename)
+	if not handle then
+		io.stderr:write(f(errors.fileaccess, filename))
+		os.exit(1)
+	end
+	plaintext = handle:read("*a")
+	handle:close()
+
+end
+
+io.stderr:write("[ ] About to strip comments... ")
 plaintext = plaintext:gsub("#[^\r\n]*", "") -- Removes comments
 msg_done()
 
-io.stderr:write("\tAbout to start lexing... ")
+io.stderr:write("[ ] About to start lexing... ")
 local tbl, linen = split(plaintext .. " EOF")
 local i = 1
 while i <= #tbl do
@@ -81,7 +123,7 @@ while i <= #tbl do
 end
 msg_done()
 
-io.stderr:write("\tCreating symbol table for variables and sections... ")
+io.stderr:write("[ ] Creating symbol table for variables and sections... ")
 i = 1
 while i <= #tbl do
 	if tbl[i] == "LOADNUM" or tbl[i] == "DECLARE" then
@@ -101,7 +143,7 @@ while i <= #tbl do
 end
 msg_done()
 
-io.stderr:write("\tValidating syntax... ")
+io.stderr:write("[ ] Validating syntax... ")
 i = 1
 local synerror = false
 while i <= #tbl do
@@ -136,7 +178,7 @@ end
 if synerror then os.exit(1) end
 msg_done()
 
-io.stderr:write("\tReplacing textual tokens with numerical IDs... ")
+io.stderr:write("[ ] Replacing textual tokens with numerical IDs... ")
 i = 1
 while i <= #tbl do
 	if tbl[i] == "SETWINDOWDIM" then
@@ -173,7 +215,7 @@ while i <= #tbl do
 end
 msg_done()
 
-io.stderr:write("\tValidating numerical constants... ")
+io.stderr:write("[ ] Validating numerical constants... ")
 synerror = false
 for i = 1, #tbl do
 	if type(tbl[i]) == "number" then
@@ -187,7 +229,17 @@ end
 if synerror then os.exit(1) end
 msg_done()
 
-io.stderr:write("\tWriting output... ")
+io.stderr:write("[ ] Writing output... ")
+
+local h_out
+if outname ~= "-" then
+	h_out = io.open(outname, "wb")
+	if not h_out then
+		io.stderr:write(f(errors.fileaccess, outname))
+		os.exit(1)
+	end
+	io.output(h_out)
+end
 
 for i = 1, #tbl do
 	if type(tbl[i]) == "string" then
@@ -196,6 +248,11 @@ for i = 1, #tbl do
 		io.write(string.char(tbl[i]))
 	end
 end
+
+if h_out then
+	h_out:close()
+end
+
 msg_done()
 
-io.stderr:write("\tDone!\n")
+io.stderr:write("    Done!\n")

@@ -60,6 +60,7 @@ return {
 		["<="] = 5,
 		NOTEQUALS = 6,
 		["!="] = 6,
+		["~="] = 6,
 
 		-- Options for ADD and SUB
 		NOCARRY = 0,
@@ -118,18 +119,18 @@ return {
 		DARKGRAY = 24,
 
 		-- Icon indices! PLEASE KEEP THIS SYNCED WITH THE icons[] ARRAY IN src/window.c
-		ico_info        = 1,
-		ico_warn        = 2,
-		ico_folder      = 3,
-		ico_file        = 4,
-		ico_file_basic  = 5,
-		ico_file_c      = 6,
-		ico_file_bin    = 7,
-		ico_file_icebin = 8,
-		ico_file_icesrc = 9,
-		ico_file_vbs    = 10,
-		ico_file_py     = 11,
-		ico_file_mid    = 12,
-		ico_file_zip    = 13,
+		ICO_INFO        = 1,
+		ICO_WARN        = 2,
+		ICO_FOLDER      = 3,
+		ICO_FILE        = 4,
+		ICO_FILE_BASIC  = 5,
+		ICO_FILE_C      = 6,
+		ICO_FILE_BIN    = 7,
+		ICO_FILE_ICEBIN = 8,
+		ICO_FILE_ICESRC = 9,
+		ICO_FILE_VBS    = 10,
+		ICO_FILE_PY     = 11,
+		ICO_FILE_MID    = 12,
+		ICO_FILE_ZIP    = 13,
 	}
 }
